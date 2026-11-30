@@ -3145,6 +3145,8 @@ def test_generated_material_read_route_enforces_private_and_cohort_scope(world):
         status="ready",
         is_removed=True,
     )
+    db.session.add_all([document, removed_document])
+    db.session.flush()
     publication = LibraryPublication(
         document_id=document.id,
         user_id=world["student_a"].id,
@@ -3156,7 +3158,7 @@ def test_generated_material_read_route_enforces_private_and_cohort_scope(world):
         material_type="lecture_notes",
         status="approved",
     )
-    db.session.add_all([document, removed_document, publication])
+    db.session.add(publication)
     db.session.flush()
 
     def build_material(key, source_content_id, *, scope="shared", owner_user_id=None, status="ready", payload=None):
