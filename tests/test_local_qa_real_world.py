@@ -3104,3 +3104,142 @@ def test_ambassador_transfer_routes_fail_closed_without_provider_helpers(world, 
     db.session.refresh(payout)
     assert payout.status == "approved"
     assert payout.paid_at is None
+
+
+def test_generated_material_read_route_enforces_private_and_cohort_scope(world):
+    """Exact artifact replay must preserve document access and material privacy."""
+    content = DocumentContent(
+        content_hash=hashlib.sha256(b"generated-material-route-owner-content").hexdigest(),
+        storage_path="qa/generated-material-route-owner.pdf",
+        file_type="pdf",
+        file_size_bytes=128,
+        page_count=1,
+        status="ready",
+        extracted_text="Owner and cohort-scoped study material.",
+    )
+    unrelated_content = DocumentContent(
+        content_hash=hashlib.sha256(b"generated-material-route-unrelated-content").hexdigest(),
+        storage_path="qa/generated-material-route-unrelated.pdf",
+        file_type="pdf",
+        file_size_bytes=96,
+        page_count=1,
+        status="ready",
+        extracted_text="Unrelated study material.",
+    )
+    db.session.add_all([content, unrelated_content])
+    db.session.flush()
+
+    document = Document(
+        user_id=world["student_a"].id,
+        document_content_id=content.id,
+        title="Generated material access fixture",
+        original_filename="generated-material-access.pdf",
+        status="ready",
+        is_removed=False,
+    )
+    removed_document = Document(
+        user_id=world["student_a"].id,
+        document_content_id=content.id,
+        title="Removed generated material fixture",
+        original_filename="removed-generated-material.pdf",
+        status="ready",
+        is_removed=True,
+    )
+    publication = LibraryPublication(
+        document_id=document.id,
+        user_id=world["student_a"].id,
+        university_id=world["university_a"].id,
+        program_id=world["program_a"].id,
+        year=2,
+        semester=1,
+        title="Generated material access fixture",
+        material_type="lecture_notes",
+        status="approved",
+    )
+    db.session.add_all([document, removed_document, publication])
+    db.session.flush()
+
+    def build_material(key, source_content_id, *, scope="shared", owner_user_id=None, status="ready", payload=None):
+        return GeneratedMaterial(
+            document_content_id=source_content_id,
+            material_type="summary",
+            status=status,
+            payload=payload if payload is not None else json.dumps({"summary": key}),
+            generation_fingerprint=hashlib.sha256(f"generated-material-route-{key}".encode()).hexdigest(),
+            generation_parameters={"fixture": key},
+            generation_version="v2",
+            scope=scope,
+            owner_user_id=owner_user_id,
+        )
+
+    owner_private = build_material(
+        "owner-private",
+        content.id,
+        scope="private",
+        owner_user_id=world["student_a"].id,
+    )
+    owner_shared = build_material("owner-shared", content.id)
+    foreign_private = build_material(
+        "foreign-private",
+        content.id,
+        scope="private",
+        owner_user_id=world["student_a"].id,
+    )
+    wrong_content = build_material("wrong-content", unrelated_content.id)
+    not_ready = build_material("not-ready", content.id, status="processing")
+    empty_payload = build_material("empty-payload", content.id, payload="")
+    db.session.add_all([
+        owner_private,
+        owner_shared,
+        foreign_private,
+        wrong_content,
+        not_ready,
+        empty_payload,
+    ])
+    db.session.commit()
+
+    owner_client = _client_for(world["student_a"].id)
+    cohort_client = _client_for(world["admin"].id)
+
+    private_response = owner_client.get(
+        f"/documents/{document.id}/materials/{owner_private.id}"
+    )
+    assert private_response.status_code == 200
+    assert private_response.get_json() == {
+        "material_id": owner_private.id,
+        "type": "summary",
+        "status": "ready",
+        "parameters": {"fixture": "owner-private"},
+        "payload": {"summary": "owner-private"},
+        "private_to_current_user": True,
+    }
+
+    owner_shared_response = owner_client.get(
+        f"/documents/{document.id}/materials/{owner_shared.id}"
+    )
+    assert owner_shared_response.status_code == 200
+    assert owner_shared_response.get_json()["private_to_current_user"] is False
+
+    # A same-cohort Library viewer may replay shared material, never the
+    # publisher's private artifact attached to the same deduplicated content.
+    cohort_shared_response = cohort_client.get(
+        f"/documents/{document.id}/materials/{owner_shared.id}"
+    )
+    assert cohort_shared_response.status_code == 200
+    assert cohort_shared_response.get_json()["private_to_current_user"] is False
+
+    foreign_private_response = cohort_client.get(
+        f"/documents/{document.id}/materials/{foreign_private.id}"
+    )
+    assert foreign_private_response.status_code == 404
+
+    for material in (wrong_content, not_ready, empty_payload):
+        response = owner_client.get(
+            f"/documents/{document.id}/materials/{material.id}"
+        )
+        assert response.status_code == 404
+
+    removed_response = owner_client.get(
+        f"/documents/{removed_document.id}/materials/{owner_shared.id}"
+    )
+    assert removed_response.status_code == 404
