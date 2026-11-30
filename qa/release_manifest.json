@@ -846,6 +846,48 @@
         "python -m pytest tests/test_request_observability.py tests/test_ai_observability.py -q"
       ],
       "notes": "IN_PROGRESS: server-generated X-Request-ID correlates generic AI routing and Morio tutor success/failure/citation events. Admin Operations displays slow/error events and five-minute thresholds; threshold crossings are emitted automatically as structured warning logs and sent as Sentry messages when SENTRY_DSN is configured. AI economics tests cover privacy, correlation, threshold crossing, and opt-in external dispatch. The SQL migration has not yet been applied outside disposable CI; Sentry project alert-rule configuration, production delivery verification, and browser/provider request-ID propagation remain outstanding."
+    },
+    {
+      "id": "generated_material_access",
+      "name": "Generated study material read authorization and privacy",
+      "release_scope": "release",
+      "layers": [
+        {
+          "kind": "backend_route",
+          "path": "app.py",
+          "anchors": [
+            "/documents/<int:document_id>/materials/<int:material_id>",
+            "def get_generated_material"
+          ]
+        },
+        {
+          "kind": "document_authorization",
+          "path": "app.py",
+          "anchors": [
+            "def _can_study_document",
+            "material.scope == \"private\"",
+            "material.scope == \"shared\""
+          ]
+        },
+        {
+          "kind": "postgres_integration_test",
+          "path": "tests/test_local_qa_real_world.py",
+          "anchors": [
+            "test_generated_material_read_route_enforces_private_and_cohort_scope"
+          ]
+        },
+        {
+          "kind": "disposable_postgres_ci",
+          "path": ".github/workflows/mobile-responsive-browser.yml",
+          "anchors": [
+            "Run full disposable PostgreSQL QA suite"
+          ]
+        }
+      ],
+      "required_test_commands": [
+        "python -m pytest tests/test_local_qa_real_world.py -k generated_material_read_route_enforces_private_and_cohort_scope -q"
+      ],
+      "notes": "Characterizes exact generated-material replay before route extraction. Covers owner-private access and private cache flag, owner-shared replay, same-cohort shared replay, denial of another viewer's private artifact, removed documents, wrong content association, non-ready artifacts and empty payloads. The full test runs only against the disposable PostgreSQL database in Release Browser CI; no provider calls or production data are involved."
     }
   ]
 }
