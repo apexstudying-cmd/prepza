@@ -3031,3 +3031,76 @@ def test_ambassador_transfer_routes_delegate_to_mocked_provider_boundary(world, 
     # The mock is intentionally state-neutral; provider outcome handling remains unimplemented.
     assert payout.status == "approved"
     assert payout.paid_at is None
+
+
+def test_ambassador_transfer_routes_fail_closed_without_provider_helpers(world, monkeypatch):
+    """Missing transfer integrations must never be mistaken for successful payouts."""
+    import app as app_module
+
+    ambassador = app_module.Ambassador.query.filter_by(user_id=world["student_a"].id).first()
+    if ambassador is None:
+        ambassador = app_module.Ambassador(
+            user_id=world["student_a"].id,
+            referral_code="QA-TRANSFER-FAIL-CLOSED",
+            status="active",
+        )
+        db.session.add(ambassador)
+        db.session.flush()
+
+    payout = app_module.AmbassadorPayout(
+        ambassador_id=ambassador.id,
+        amount=600,
+        status="pending",
+        payout_destination="+254712345678",
+        recipient_first_name="QA",
+        recipient_last_name="FailClosed",
+    )
+    db.session.add(payout)
+    db.session.commit()
+
+    admin_client = _client_for(world["admin"].id)
+    approved = admin_client.post(
+        f"/admin/payouts/{payout.id}/approve",
+        json={},
+        headers=_csrf(world["admin"].id),
+    )
+    assert approved.status_code == 502
+    db.session.refresh(payout)
+    assert payout.status == "pending"
+    assert payout.paystack_transfer_code is None
+    assert payout.paid_at is None
+
+    # Exercise status reconciliation with an existing transfer reference.
+    payout.status = "approved"
+    payout.paystack_transfer_code = "qa-transfer-without-provider-adapter"
+    db.session.commit()
+    synced = admin_client.post(
+        f"/admin/payouts/{payout.id}/sync-status",
+        json={},
+        headers=_csrf(world["admin"].id),
+    )
+    assert synced.status_code == 502
+    db.session.refresh(payout)
+    assert payout.status == "approved"
+    assert payout.paid_at is None
+
+    # A validly signed provider event still cannot be acknowledged as applied
+    # when the state-transition adapter is absent.
+    secret = "ci-only-transfer-fail-closed-secret"
+    monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
+    payload = {
+        "event": "transfer.failed",
+        "data": {"reference": payout.paystack_transfer_code},
+    }
+    raw_body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    signature = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha512).hexdigest()
+    response = app_module.app.test_client().post(
+        "/payment/paystack/webhook",
+        data=raw_body,
+        content_type="application/json",
+        headers={"X-Paystack-Signature": signature},
+    )
+    assert response.status_code == 500
+    db.session.refresh(payout)
+    assert payout.status == "approved"
+    assert payout.paid_at is None
