@@ -6,6 +6,7 @@ on:
       - 'app.py'
       - 'admin_audit_routes.py'
       - 'document_reader_routes.py'
+      - 'generated_material_routes.py'
       - 'e2ee_key_backup_routes.py'
       - 'app_factory.py'
       - 'route_registry.py'
