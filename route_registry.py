@@ -293,3 +293,25 @@ def register_paystack_callback_route(app: Any, sync_paystack_payment_status: Any
     from paystack_callback_routes import register_paystack_callback_route as register
 
     register(app, sync_paystack_payment_status)
+
+
+def register_generated_material_route(
+    app: Any,
+    db: Any,
+    *,
+    Document: Any,
+    GeneratedMaterial: Any,
+    login_required: Any,
+    can_study_document: Any,
+) -> None:
+    """Register the exact-artifact replay endpoint with explicit access dependencies."""
+    from generated_material_routes import register_generated_material_route as register
+
+    register(
+        app,
+        db,
+        Document=Document,
+        GeneratedMaterial=GeneratedMaterial,
+        login_required=login_required,
+        can_study_document=can_study_document,
+    )

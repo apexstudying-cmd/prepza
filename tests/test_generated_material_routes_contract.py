@@ -66,11 +66,11 @@ def _build_route(*, can_study=True):
         login_required=login_required,
         can_study_document=lambda user_id, selected: can_study and selected is document,
     )
-    return app, document, material, db
+    return app, document, material, db, DocumentModel, GeneratedMaterialModel
 
 
 def test_generated_material_route_preserves_path_method_login_guard_and_payload():
-    app, _, _, db = _build_route()
+    app, _, _, db, DocumentModel, GeneratedMaterialModel = _build_route()
     route = app.url_map.iter_rules()
     matching = [
         rule for rule in route
@@ -96,13 +96,11 @@ def test_generated_material_route_preserves_path_method_login_guard_and_payload(
         "payload": {"summary": "Existing study summary"},
         "private_to_current_user": True,
     }
-    assert db.session.lookups == [
-        (type(db.session).__dict__.get("DocumentModel", None), 7),
-    ] or len(db.session.lookups) == 2
+    assert db.session.lookups == [(DocumentModel, 7), (GeneratedMaterialModel, 19)]
 
 
 def test_generated_material_route_hides_documents_the_viewer_cannot_study():
-    app, _, _, db = _build_route(can_study=False)
+    app, _, _, db, _, _ = _build_route(can_study=False)
     client = app.test_client()
     with client.session_transaction() as cookie_session:
         cookie_session["user_id"] = 1
