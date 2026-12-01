@@ -1,14 +1,14 @@
 {
   "version": 1,
-  "last_verified_date": "2026-11-27",
-  "last_verified_commit": "7e4d61effb33c0fe8ab40b8d17c4f811c265e638",
+  "last_verified_date": "2026-11-30",
+  "last_verified_commit": "a60d8f305c24fb6337f130560176a31b0501f411",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
     {
       "id": "database_alembic",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 code/test head 2627b21020b2841fc9ab8974ac6fca0581ad624b: Release Browser 44995164976 built the production image, started disposable PostgreSQL/Redis, applied Alembic migrations and exercised the controlled SQL migration ledger."
+      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411: PostgreSQL Backup Restore Rehearsal run 46439947409 passed existing-database upgrade/data-preservation and PostgreSQL 17 custom-format dump/restore in disposable databases. No production database was touched."
     },
     {
       "id": "authentication_session_csrf",
@@ -73,27 +73,27 @@
     {
       "id": "storage_backup_restore",
       "status": "PASS",
-      "evidence": "PASS on exact head 2627b21020b2841fc9ab8974ac6fca0581ad624b, PostgreSQL Backup Restore 44995164982: populated-database upgrade/data preservation and PostgreSQL 17 custom-format backup/restore both passed."
+      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411: PostgreSQL Backup Restore Rehearsal run 46439947409 passed existing-database upgrade/data-preservation and PostgreSQL 17 custom-format dump/restore in disposable databases. No production database was touched."
     },
     {
       "id": "cross_system_journeys",
       "status": "PASS",
-      "evidence": "Exact PR #79 head 7e4d61effb33c0fe8ab40b8d17c4f811c265e638 (2026-11-27): 18 associated workflow runs are terminal; 17 succeeded and StudyHub Library Flow 45954167514 was skipped by its path condition (not counted as PASS). Release Browser/Cross-System Regression 45954167402, Frontend Build 45954167453, Backend Shared Extension 45954167716, E2EE Chat 45954167361, E2EE Security 45954167343, PostgreSQL Backup Restore 45954167559, AI generation 45954167358, B2B contract 45954167377, Admin Route 45954167344, Student Contract 45954167579, Student Frontend 45954167524, Academic Catalog 45954167544, Study Hub Runtime 45954167407, Study navigation 45954167373, AI economics 45954167383, Prepza Control API 45954167469 and Kokoro 45954167541 all completed successfully."
+      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411 (2026-11-30): GitHub Actions inventory has 18 associated workflow runs; 17 succeeded and StudyHub Library Flow was skipped by path condition (not counted as PASS). Release Browser/Cross-System Regression run 46439946938, Frontend Build 46439947434, Backend Shared Extension Contract 46439947056, PostgreSQL Backup Restore 46439947409 and the remaining triggered contract/security workflows succeeded. This verifies the tested PR branch head, not production deployment or live provider behavior."
     },
     {
       "id": "ci_release_workflows",
       "status": "PASS",
-      "evidence": "Exact PR #79 head 7e4d61effb33c0fe8ab40b8d17c4f811c265e638 (2026-11-27): 18 associated workflow runs are terminal; 17 succeeded and StudyHub Library Flow 45954167514 was skipped by its path condition (not counted as PASS). Release Browser/Cross-System Regression 45954167402, Frontend Build 45954167453, Backend Shared Extension 45954167716, E2EE Chat 45954167361, E2EE Security 45954167343, PostgreSQL Backup Restore 45954167559, AI generation 45954167358, B2B contract 45954167377, Admin Route 45954167344, Student Contract 45954167579, Student Frontend 45954167524, Academic Catalog 45954167544, Study Hub Runtime 45954167407, Study navigation 45954167373, AI economics 45954167383, Prepza Control API 45954167469 and Kokoro 45954167541 all completed successfully."
+      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411 (2026-11-30): GitHub Actions inventory has 18 associated workflow runs; 17 succeeded and StudyHub Library Flow was skipped by path condition (not counted as PASS). Release Browser/Cross-System Regression run 46439946938, Frontend Build 46439947434, Backend Shared Extension Contract 46439947056, PostgreSQL Backup Restore 46439947409 and the remaining triggered contract/security workflows succeeded. This verifies the tested PR branch head, not production deployment or live provider behavior."
     },
     {
       "id": "existing_database_migration",
       "status": "PASS",
-      "evidence": "PASS on exact head 2627b21020b2841fc9ab8974ac6fca0581ad624b, PostgreSQL Backup Restore 44995164982: representative prior-revision database upgraded from 20261005_chat_attach_source_doc to 20261030_shared_study_streak while preserving seeded document/material rows and verifying current schema relationships."
+      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411: PostgreSQL Backup Restore Rehearsal run 46439947409 passed existing-database upgrade/data-preservation and PostgreSQL 17 custom-format dump/restore in disposable databases. No production database was touched."
     },
     {
       "id": "clean_full_regression",
       "status": "PASS",
-      "evidence": "Exact PR #79 head 7e4d61effb33c0fe8ab40b8d17c4f811c265e638 (2026-11-27): 18 associated workflow runs are terminal; 17 succeeded and StudyHub Library Flow 45954167514 was skipped by its path condition (not counted as PASS). Release Browser/Cross-System Regression 45954167402, Frontend Build 45954167453, Backend Shared Extension 45954167716, E2EE Chat 45954167361, E2EE Security 45954167343, PostgreSQL Backup Restore 45954167559, AI generation 45954167358, B2B contract 45954167377, Admin Route 45954167344, Student Contract 45954167579, Student Frontend 45954167524, Academic Catalog 45954167544, Study Hub Runtime 45954167407, Study navigation 45954167373, AI economics 45954167383, Prepza Control API 45954167469 and Kokoro 45954167541 all completed successfully."
+      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411 (2026-11-30): GitHub Actions inventory has 18 associated workflow runs; 17 succeeded and StudyHub Library Flow was skipped by path condition (not counted as PASS). Release Browser/Cross-System Regression run 46439946938, Frontend Build 46439947434, Backend Shared Extension Contract 46439947056, PostgreSQL Backup Restore 46439947409 and the remaining triggered contract/security workflows succeeded. This verifies the tested PR branch head, not production deployment or live provider behavior."
     },
     {
       "id": "b2b_monetization_integrity",
