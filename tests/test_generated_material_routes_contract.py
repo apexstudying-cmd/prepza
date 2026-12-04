@@ -156,3 +156,40 @@ def test_generated_material_route_registry_forwards_explicit_dependencies(monkey
             "can_study_document": can_study_document,
         },
     )
+
+
+def test_generated_material_route_enforces_private_and_shared_scope_matrix():
+    cases = [
+        ("owner-shared", True, 1, "shared", None, 11, "ready", '{"summary": "Shared"}', 200, False),
+        ("cohort-shared", True, 2, "shared", None, 11, "ready", '{"summary": "Cohort"}', 200, False),
+        ("foreign-private", True, 2, "private", 2, 11, "ready", '{"summary": "Private"}', 404, None),
+        ("wrong-content", True, 1, "private", 1, 99, "ready", '{"summary": "Wrong"}', 404, None),
+        ("not-ready", True, 1, "private", 1, 11, "processing", '{"summary": "Pending"}', 404, None),
+        ("empty-payload", True, 1, "private", 1, 11, "ready", "", 404, None),
+        ("unavailable-document", False, 1, "private", 1, 11, "ready", '{"summary": "Hidden"}', 404, None),
+    ]
+
+    for (
+        case_name, can_study, document_owner, scope, material_owner,
+        content_id, status, payload, expected_status, expected_private,
+    ) in cases:
+        app, document, material, _, _, _ = _build_route(can_study=can_study)
+        document.user_id = document_owner
+        material.scope = scope
+        material.owner_user_id = material_owner
+        material.document_content_id = content_id
+        material.status = status
+        material.payload = payload
+
+        client = app.test_client()
+        with client.session_transaction() as cookie_session:
+            cookie_session["user_id"] = 1
+
+        response = client.get("/documents/7/materials/19")
+        assert response.status_code == expected_status, case_name
+        if expected_status == 200:
+            body = response.get_json()
+            assert body["private_to_current_user"] is expected_private, case_name
+            assert body["payload"] == json.loads(payload), case_name
+        else:
+            assert response.get_json() == {"error": "Study material not found"} if case_name != "unavailable-document" else {"error": "Document not found"}
