@@ -192,4 +192,9 @@ def test_generated_material_route_enforces_private_and_shared_scope_matrix():
             assert body["private_to_current_user"] is expected_private, case_name
             assert body["payload"] == json.loads(payload), case_name
         else:
-            assert response.get_json() == {"error": "Study material not found"} if case_name != "unavailable-document" else {"error": "Document not found"}
+            expected_error = (
+                "Document not found"
+                if case_name == "unavailable-document"
+                else "Study material not found"
+            )
+            assert response.get_json() == {"error": expected_error}, case_name
