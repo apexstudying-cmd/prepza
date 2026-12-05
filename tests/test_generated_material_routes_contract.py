@@ -64,7 +64,9 @@ def _build_route(*, can_study=True):
         Document=DocumentModel,
         GeneratedMaterial=GeneratedMaterialModel,
         login_required=login_required,
-        can_study_document=lambda user_id, selected: can_study and selected is document,
+        can_study_document=lambda user_id, selected: (
+            can_study and selected is document and not selected.is_removed
+        ),
     )
     return app, document, material, db, DocumentModel, GeneratedMaterialModel
 
@@ -162,11 +164,13 @@ def test_generated_material_route_enforces_private_and_shared_scope_matrix():
     cases = [
         ("owner-shared", True, 1, "shared", None, 11, "ready", '{"summary": "Shared"}', 200, False),
         ("cohort-shared", True, 2, "shared", None, 11, "ready", '{"summary": "Cohort"}', 200, False),
+        ("unapproved-cohort-shared", False, 2, "shared", None, 11, "ready", '{"summary": "Unapproved"}', 404, None),
         ("foreign-private", True, 2, "private", 2, 11, "ready", '{"summary": "Private"}', 404, None),
         ("wrong-content", True, 1, "private", 1, 99, "ready", '{"summary": "Wrong"}', 404, None),
         ("not-ready", True, 1, "private", 1, 11, "processing", '{"summary": "Pending"}', 404, None),
         ("empty-payload", True, 1, "private", 1, 11, "ready", "", 404, None),
         ("unavailable-document", False, 1, "private", 1, 11, "ready", '{"summary": "Hidden"}', 404, None),
+        ("removed-document", True, 1, "private", 1, 11, "ready", '{"summary": "Removed"}', 404, None),
     ]
 
     for (
@@ -175,6 +179,7 @@ def test_generated_material_route_enforces_private_and_shared_scope_matrix():
     ) in cases:
         app, document, material, _, _, _ = _build_route(can_study=can_study)
         document.user_id = document_owner
+        document.is_removed = case_name == "removed-document"
         material.scope = scope
         material.owner_user_id = material_owner
         material.document_content_id = content_id
