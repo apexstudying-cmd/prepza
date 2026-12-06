@@ -1,14 +1,14 @@
 {
   "version": 1,
   "last_verified_date": "2026-12-06",
-  "last_verified_commit": "2632f621ae823050bd3d0a6db474d3b32fe9809e",
+  "last_verified_commit": "55c6849aae284495d8c3be1015a3cf45be0a47f0",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
     {
       "id": "database_alembic",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411: PostgreSQL Backup Restore Rehearsal run 46439947409 passed existing-database upgrade/data-preservation and PostgreSQL 17 custom-format dump/restore in disposable databases. No production database was touched."
+      "evidence": "PASS on exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0: PostgreSQL Backup Restore Rehearsal https://github.com/apexstudying-cmd/prepza/actions/runs/47620446723 succeeded on disposable infrastructure. No production database was touched."
     },
     {
       "id": "authentication_session_csrf",
@@ -18,7 +18,7 @@
     {
       "id": "authorization_ownership",
       "status": "PASS",
-      "evidence": "The existing authorization/ownership contract remains PASS. On exact PR #79 code/test head 9afc1eee078042c765d3ea48eb25ec78173830df, four new Flask chat-read contracts additionally prove anonymous 401, membership-scoped conversation lookup/404, and existing detail/message serializers; Backend Shared Extension run 45338511183 passed 110 tests (13 warnings)."
+      "evidence": "PASS on exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0: Backend Shared Extension https://github.com/apexstudying-cmd/prepza/actions/runs/47620446792 ran 115 tests, 0 failures (13 warnings), including owner-private, owner-shared, authorized cohort-shared, unauthorized cohort-shared, foreign-private, removed-document, wrong-content association, non-ready and empty-payload generated-material cases. The route's document-level fail-closed response remains unchanged; no production authorization code was modified in this test-only correction."
     },
     {
       "id": "economics_entitlements",
@@ -73,37 +73,37 @@
     {
       "id": "storage_backup_restore",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411: PostgreSQL Backup Restore Rehearsal run 46439947409 passed existing-database upgrade/data-preservation and PostgreSQL 17 custom-format dump/restore in disposable databases. No production database was touched."
+      "evidence": "PASS on exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0: PostgreSQL Backup Restore Rehearsal https://github.com/apexstudying-cmd/prepza/actions/runs/47620446723 succeeded on disposable infrastructure. No production database was touched."
     },
     {
       "id": "cross_system_journeys",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411 (2026-11-30): GitHub Actions inventory has 18 associated workflow runs; 17 succeeded and StudyHub Library Flow was skipped by path condition (not counted as PASS). Release Browser/Cross-System Regression run 46439946938, Frontend Build 46439947434, Backend Shared Extension Contract 46439947056, PostgreSQL Backup Restore 46439947409 and the remaining triggered contract/security workflows succeeded. This verifies the tested PR branch head, not production deployment or live provider behavior."
+      "evidence": "Exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0 (2026-12-06): 18 associated workflow runs; 17 succeeded and StudyHub Library Flow https://github.com/apexstudying-cmd/prepza/actions/runs/47620446610 was skipped by its path condition (not counted as PASS). Backend Shared Extension https://github.com/apexstudying-cmd/prepza/actions/runs/47620446792 passed 115 tests (13 warnings), including the generated-material authorization denial matrix. Release Browser/Cross-System Regression https://github.com/apexstudying-cmd/prepza/actions/runs/47620446626 passed 113 PostgreSQL QA tests (3,604 warnings), mobile/tablet responsive smoke, Shop buyer/seller/admin journeys, B2B browser-to-ledger regression and Study Hub offline lifecycle/artifact replay. Frontend Build https://github.com/apexstudying-cmd/prepza/actions/runs/47620446905 passed TypeScript, production Vite build, screen-loading/offline/calling architecture audits and launch-wiring validation. PostgreSQL Backup Restore https://github.com/apexstudying-cmd/prepza/actions/runs/47620446723 succeeded. The skipped workflow is not counted as a pass. These results apply to this PR head, not live provider behavior or production deployment."
     },
     {
       "id": "ci_release_workflows",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411 (2026-11-30): GitHub Actions inventory has 18 associated workflow runs; 17 succeeded and StudyHub Library Flow was skipped by path condition (not counted as PASS). Release Browser/Cross-System Regression run 46439946938, Frontend Build 46439947434, Backend Shared Extension Contract 46439947056, PostgreSQL Backup Restore 46439947409 and the remaining triggered contract/security workflows succeeded. This verifies the tested PR branch head, not production deployment or live provider behavior."
+      "evidence": "Exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0 (2026-12-06): 18 associated workflow runs; 17 succeeded and StudyHub Library Flow https://github.com/apexstudying-cmd/prepza/actions/runs/47620446610 was skipped by its path condition (not counted as PASS). Backend Shared Extension https://github.com/apexstudying-cmd/prepza/actions/runs/47620446792 passed 115 tests (13 warnings), including the generated-material authorization denial matrix. Release Browser/Cross-System Regression https://github.com/apexstudying-cmd/prepza/actions/runs/47620446626 passed 113 PostgreSQL QA tests (3,604 warnings), mobile/tablet responsive smoke, Shop buyer/seller/admin journeys, B2B browser-to-ledger regression and Study Hub offline lifecycle/artifact replay. Frontend Build https://github.com/apexstudying-cmd/prepza/actions/runs/47620446905 passed TypeScript, production Vite build, screen-loading/offline/calling architecture audits and launch-wiring validation. PostgreSQL Backup Restore https://github.com/apexstudying-cmd/prepza/actions/runs/47620446723 succeeded. The skipped workflow is not counted as a pass. These results apply to this PR head, not live provider behavior or production deployment."
     },
     {
       "id": "existing_database_migration",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411: PostgreSQL Backup Restore Rehearsal run 46439947409 passed existing-database upgrade/data-preservation and PostgreSQL 17 custom-format dump/restore in disposable databases. No production database was touched."
+      "evidence": "PASS on exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0: PostgreSQL Backup Restore Rehearsal https://github.com/apexstudying-cmd/prepza/actions/runs/47620446723 succeeded on disposable infrastructure. No production database was touched."
     },
     {
       "id": "clean_full_regression",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head a60d8f305c24fb6337f130560176a31b0501f411 (2026-11-30): GitHub Actions inventory has 18 associated workflow runs; 17 succeeded and StudyHub Library Flow was skipped by path condition (not counted as PASS). Release Browser/Cross-System Regression run 46439946938, Frontend Build 46439947434, Backend Shared Extension Contract 46439947056, PostgreSQL Backup Restore 46439947409 and the remaining triggered contract/security workflows succeeded. This verifies the tested PR branch head, not production deployment or live provider behavior."
+      "evidence": "Exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0 (2026-12-06): 18 associated workflow runs; 17 succeeded and StudyHub Library Flow https://github.com/apexstudying-cmd/prepza/actions/runs/47620446610 was skipped by its path condition (not counted as PASS). Backend Shared Extension https://github.com/apexstudying-cmd/prepza/actions/runs/47620446792 passed 115 tests (13 warnings), including the generated-material authorization denial matrix. Release Browser/Cross-System Regression https://github.com/apexstudying-cmd/prepza/actions/runs/47620446626 passed 113 PostgreSQL QA tests (3,604 warnings), mobile/tablet responsive smoke, Shop buyer/seller/admin journeys, B2B browser-to-ledger regression and Study Hub offline lifecycle/artifact replay. Frontend Build https://github.com/apexstudying-cmd/prepza/actions/runs/47620446905 passed TypeScript, production Vite build, screen-loading/offline/calling architecture audits and launch-wiring validation. PostgreSQL Backup Restore https://github.com/apexstudying-cmd/prepza/actions/runs/47620446723 succeeded. The skipped workflow is not counted as a pass. These results apply to this PR head, not live provider behavior or production deployment."
     },
     {
       "id": "b2b_monetization_integrity",
       "status": "IN_PROGRESS",
-      "evidence": "Automated browser-to-ledger regression PASS on exact head 2627b21020b2841fc9ab8974ac6fca0581ad624b in Release Browser 44995164976: offscreen/offline no-charge, continuous-visibility qualification, lost-response UUID replay, duplicate-click protection and report reconciliation passed. Client-observed 50%-visible/1.5-second dwell remains not independently verified; do not claim tamper-proof viewability or CPA billing."
+      "evidence": "Automated browser-to-ledger regression passed on exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0 in Release Browser https://github.com/apexstudying-cmd/prepza/actions/runs/47620446626 as part of 113 PostgreSQL QA tests (0 failures). Client-observed 50%-visible/1.5-second dwell remains not independently verified; do not claim tamper-proof viewability or CPA billing."
     },
     {
       "id": "shop_marketplace",
       "status": "IN_PROGRESS",
-      "evidence": "Automated exact-head browser journeys PASS on 2627b21020b2841fc9ab8974ac6fca0581ad624b in Release Browser 44995164976: buyer browse/detail/save/report/direct contact and in-app stale-CSRF retry, seller listing/pause/sold and admin moderation/payment-review; phone/tablet checks passed. Live Paystack/R2 provider operations and human student UX sign-off remain NOT_TESTED."
+      "evidence": "Automated buyer/seller/admin browser journeys passed on exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0 in Release Browser https://github.com/apexstudying-cmd/prepza/actions/runs/47620446626; the full disposable PostgreSQL QA suite reported 113 passed, 0 failed. Live Paystack/R2 provider operations and human student UX sign-off remain NOT_TESTED."
     },
     {
       "id": "payment_recovery_idempotency",
@@ -128,7 +128,7 @@
     {
       "id": "documentation_audit",
       "status": "PASS",
-      "evidence": "PASS on exact PR #79 head 25ed940ce10794e3a08a7bc0a83600fce04802dc: Release Browser completed successfully and all associated workflow runs are terminal (17 success, one path-conditioned skip). QA and architecture records are reconciled to this head. Provider, retrieval/citation, monitoring, B2B viewability, human sign-off and deployment gates remain open."
+      "evidence": "Documentation/QA ledger reconciled to exact PR #79 head 55c6849aae284495d8c3be1015a3cf45be0a47f0 on 2026-12-06. Exact-head CI inventory: 17 success, one path-conditioned skip; see https://github.com/apexstudying-cmd/prepza/actions/runs/47620446626 (Release Browser), https://github.com/apexstudying-cmd/prepza/actions/runs/47620446792 (Backend Shared Extension), and https://github.com/apexstudying-cmd/prepza/actions/runs/47620446905 (Frontend Build). Release blockers remain open; documentation reconciliation does not change release status."
     },
     {
       "id": "vps_or_render_deployment",
@@ -167,21 +167,15 @@
     }
   ],
   "next_actions": [
-    "Verify exact-head Backend Shared Extension and Release Browser for 2632f621ae823050bd3d0a6db474d3b32fe9809e. Confirm all nine generated-material matrix cases pass before closing this authorization contract.",
-    "Run exact-head Backend Shared Extension and Release Browser regression for 6897e65bad9c9571eb99cbb662d40a65314c01f4; do not mark the authorization matrix PASS until both complete.",
-    "After generated-material denial contracts pass, map remaining generation job/quota/usage dependencies and base-chat write dependencies before extracting any further production boundary.",
-    "Verify exact-head CI for f78409226b04700663ccf1e6a85b2db77330e0ed, including Backend Shared Extension and Release Browser, for the added unapproved cohort-shared and removed-document denial cases.",
-    "Exact PR #79 head 6f1ef09e15b1f0ae4bf059e70d86518c76be1f2a: all 17 triggered workflows succeeded; StudyHub Library Flow was SKIPPED by path condition. The base-chat read-route extraction and native document-reader routes are module-owned. Do not repeat those extractions. The remaining exact generated-material GET route in app.py depends on login/session, Document and GeneratedMaterial, _can_study_document, JSON decoding and private/shared scope-owner checks. Add runtime tests for owner-private, owner-shared, cohort-shared, foreign-private, removed document, wrong content and non-ready/empty payload before extracting that read endpoint. Generation POST routes remain coupled to quota, requested-material resolution, AI job recovery, usage accounting and asynchronous dispatch; map those services before moving them.",
-    "Next architecture slice: map remaining document/generation route and service dependencies, then add focused server-side permission, index-invalidation and citation contracts before extracting a cohesive boundary. Preserve existing API, authorization, CSRF, ownership, state, event ordering and response shapes.",
-    "Ambassador-transfer blocker: app.py calls _apply_paystack_transfer_result; admin_reconciled_ambassadors.py references initiate_paystack_transfer and sync_paystack_transfer_status; definitions and money-state semantics remain absent. Do not invent transitions or initiate a payout.",
-    "Shop browser journeys pass, but Paystack sandbox checkout/webhooks and R2 object/header operations remain NOT_TESTED. Use only explicitly configured safe staging credentials; no live payments, seller payout, paid service or production data.",
-    "Staging access needed: apply migrations/20261029_document_page_text.sql and migrations/20261029_request_observability.sql through controlled backup/restore, then verify schema and rollback/restore evidence.",
-    "Staging access needed: run the read-only document inventory first, then native-text-only page-text backfill. Scanned/mixed PDFs must remain skipped; no paid OCR.",
-    "Course-material review needed: approve representative PDFs and expected source pages for human retrieval/citation review. Keep billable embeddings disabled until cost/quality approval.",
-    "Monitoring access needed: verify Sentry notification delivery and browser/provider X-Request-ID propagation; do not claim outbound paging until delivery is observed.",
-    "B2B review needed: document/approve the client-observed 50%-visible/1.5-second dwell limitation or implement independently verifiable server-side measurement before tamper-proof viewability/CPA claims.",
-    "Home/PWA sign-off: rebuild the exact candidate locally, confirm splash/login/home brand marks use /icon-192.png, five Home Quick Actions remain Upload, My Study, Library, Morio and Shop, and inspect installed PWA/offline shell.",
-    "Keep release BLOCKED; do not deploy or alter production data until all release-scoped gates are closed and deployment is explicitly authorized."
+    "Map the remaining base-chat write operations and generation POST/job/quota/usage dependencies before any further extraction; preserve E2EE, realtime, attachment, idempotency and metering semantics.",
+    "Recover the missing Paystack ambassador-transfer helper contract and obtain explicit money-state transition rules for success, failure, reversal, retry and duplicate events. Do not invent state changes or initiate payouts.",
+    "Keep the architecture PR draft and unmerged until the remaining boundaries are mapped, all required exact-head checks pass and the user reviews the completed inventory.",
+    "Use only safe staging credentials for Paystack/SES/OpenAI/R2/audio checks; all provider-side verification remains NOT_TESTED.",
+    "Complete native page-text staging migration/backfill and human-reviewed retrieval/citation accuracy; no paid OCR or billable embeddings without approval.",
+    "Verify external Sentry delivery and browser/provider request-ID propagation; automated privacy/correlation tests are not proof of external alert delivery.",
+    "Independently validate B2B client-observed viewability or document the limitation before making tamper-proof/CPA claims.",
+    "Complete human Shop/Home/PWA usability sign-off and production backup, monitoring, smoke-test and rollback readiness. Do not deploy without explicit authorization.",
+    "Keep release BLOCKED while any release-scoped gate remains IN_PROGRESS, NOT_TESTED, DEFERRED or BLOCKED."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
   "verification_note": "Updated 2026-12-06. The first test-only correction at 6897e65 fixed the unauthorized-cohort response expectation but exact-head Backend Shared Extension still failed the same matrix on removed-document: production _can_study_document also hides removed documents before material lookup, returning the established 'Document not found'. Updated the matrix expectation to cover removed-document as a document-level denial in 2632f621ae823050bd3d0a6db474d3b32fe9809e. Exact-head CI for this correction is pending; do not mark the generated-material matrix PASS yet. No production code or authorization behavior changed. Release remains BLOCKED.",
