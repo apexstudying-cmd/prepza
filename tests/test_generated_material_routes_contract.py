@@ -199,7 +199,7 @@ def test_generated_material_route_enforces_private_and_shared_scope_matrix():
         else:
             expected_error = (
                 "Document not found"
-                if case_name in {"unavailable-document", "unapproved-cohort-shared"}
+                if case_name in {"unavailable-document", "unapproved-cohort-shared", "removed-document"}
                 else "Study material not found"
             )
             assert response.get_json() == {"error": expected_error}, case_name
