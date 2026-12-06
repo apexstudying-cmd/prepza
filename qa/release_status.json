@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-11-30",
-  "last_verified_commit": "a60d8f305c24fb6337f130560176a31b0501f411",
+  "last_verified_date": "2026-12-06",
+  "last_verified_commit": "6897e65bad9c9571eb99cbb662d40a65314c01f4",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -167,6 +167,8 @@
     }
   ],
   "next_actions": [
+    "Run exact-head Backend Shared Extension and Release Browser regression for 6897e65bad9c9571eb99cbb662d40a65314c01f4; do not mark the authorization matrix PASS until both complete.",
+    "After generated-material denial contracts pass, map remaining generation job/quota/usage dependencies and base-chat write dependencies before extracting any further production boundary.",
     "Verify exact-head CI for f78409226b04700663ccf1e6a85b2db77330e0ed, including Backend Shared Extension and Release Browser, for the added unapproved cohort-shared and removed-document denial cases.",
     "Exact PR #79 head 6f1ef09e15b1f0ae4bf059e70d86518c76be1f2a: all 17 triggered workflows succeeded; StudyHub Library Flow was SKIPPED by path condition. The base-chat read-route extraction and native document-reader routes are module-owned. Do not repeat those extractions. The remaining exact generated-material GET route in app.py depends on login/session, Document and GeneratedMaterial, _can_study_document, JSON decoding and private/shared scope-owner checks. Add runtime tests for owner-private, owner-shared, cohort-shared, foreign-private, removed document, wrong content and non-ready/empty payload before extracting that read endpoint. Generation POST routes remain coupled to quota, requested-material resolution, AI job recovery, usage accounting and asynchronous dispatch; map those services before moving them.",
     "Next architecture slice: map remaining document/generation route and service dependencies, then add focused server-side permission, index-invalidation and citation contracts before extracting a cohesive boundary. Preserve existing API, authorization, CSRF, ownership, state, event ordering and response shapes.",
@@ -181,6 +183,6 @@
     "Keep release BLOCKED; do not deploy or alter production data until all release-scoped gates are closed and deployment is explicitly authorized."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "Updated 2026-12-05. PR #79 exact test commit f78409226b04700663ccf1e6a85b2db77330e0ed adds denied cohort-shared and removed-document generated-material cases. Prior exact head 162fb941eb22fa2aa51a7408af6d89ad2985ca96 had 17 triggered workflows PASS; StudyHub Library Flow was SKIPPED by path condition. The new test commit requires exact-head CI before its tests are marked PASS. Main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. PR #79 is the sole open PR, draft and unmerged. Overall release remains BLOCKED.",
-  "current_pr_head": "f78409226b04700663ccf1e6a85b2db77330e0ed"
+  "verification_note": "Updated 2026-12-06. On prior exact head ace3589d0260063df37a3d44955636b2cbc20b91, Backend Shared Extension failed 1 of 115 tests (114 passed): the generated-material denial matrix expected 'Study material not found' for an unauthorized cohort document, while the route correctly rejects the document earlier with the established 'Document not found' response. This was a test expectation mismatch, not a production authorization defect. Test expectation corrected in 6897e65bad9c9571eb99cbb662d40a65314c01f4; exact-head CI is pending and this correction is NOT_YET_VERIFIED. Release remains BLOCKED.",
+  "current_pr_head": "6897e65bad9c9571eb99cbb662d40a65314c01f4"
 }
