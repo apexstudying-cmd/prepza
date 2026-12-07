@@ -1,0 +1,66 @@
+# Base-chat write boundary map
+
+**Inspected:** 2026-12-07  
+**Branch:** `refactor/architecture-boundaries-2026-11`  
+**Current PR:** [#79](https://github.com/apexstudying-cmd/prepza/pull/79)  
+**Purpose:** characterize the remaining base-chat write surface before any extraction. This is a dependency map, not an authorization to move handlers as one block.
+
+## Existing boundaries
+
+- `chat_models.py` owns the existing `Conversation`, `ConversationParticipant`, `Message`, and `MessageAttachment` ORM models. Keep the compatibility imports in `app.py`; preserve table/column names, constraints, defaults, foreign keys and E2EE fields.
+- `chat_read_routes.py` owns only GET `/chats/<conversation_id>` and GET `/chats/<conversation_id>/messages`. It receives explicit `Message`, page-size, membership lookup and serializer dependencies.
+- `register_chat_feature_routes` registers the existing group/E2EE feature routes after the base models/helpers exist. Do not duplicate those routes or move their cryptographic/key-envelope behavior into a base-chat module.
+- The app-level serializers and membership helpers remain in `app.py`: `_active_participant`, `_get_chat_or_404`, `_serialize_conversation_detail`, `_serialize_chat_message`, and `_serialize_chat_summary`. They are shared by routes and feature registrars.
+
+## Remaining base-chat route inventory
+
+| Route | Existing behavior and coupled dependencies | Extraction caution |
+|---|---|---|
+| GET `/students` | Explore directory; session user, `Follow`, `FollowRequest`, `User`, `Program`, `db`, `_display_name`. | Adjacent to Explore/social, not a chat write route. Preserve public-profile/suspension filters and current 50-row ordering/limit. |
+| GET `/users/search` | Public chat-recipient search; session, `User`, `_display_name`. | Preserve two-character minimum, public/non-suspended filter, ordering and 20-row limit. |
+| GET `/message-requests` | Lists pending direct requests addressed to the viewer; `Conversation`, `ConversationParticipant`, `Message`, `User`, `db`, `_display_name`. | Keep requester visibility and suspended-requester filtering aligned with accept/decline semantics. |
+| POST `/chats/<id>/accept-request` | Accepts only a pending non-group request not created by the viewer, where viewer is an active participant; mutates status and updated timestamp, commits. | Preserve CSRF, 401/404 behavior and exact pending-to-accepted transition. |
+| POST `/chats/<id>/decline-request` | Same recipient-side eligibility; deletes participant rows, messages and conversation in one DB transaction. | Preserve delete order, cascade assumptions, commit boundary and response. Do not conflate with leaving a group. |
+| GET `/chats` | Lists accepted conversations for active memberships; uses `ConversationParticipant`, `Conversation`, `_serialize_chat_summary`. | Keep accepted-only filter and current update/id descending order. |
+| POST `/chats` | Creates/reuses direct or group chat; session, `User`, `Follow`, `Conversation`, `ConversationParticipant`, `_active_participant`, `db`. Enforces participant limits, suspension checks, follower-only message requests and direct-chat reuse. | High-coupling lifecycle boundary. Preserve sorted/deduplicated participant IDs, 100-member limit, pending-request directionality, reuse response and legacy E2EE defaults. |
+| POST `/chats/<id>/messages` | Writes opaque plaintext/ciphertext plus optional attachment; membership helper, `Message`, `MessageAttachment`, idempotency schema/table, PostgreSQL `ON CONFLICT` SQL, serializers, realtime dispatch. | Highest-risk write route. Preserve CSRF, ciphertext/nonce rules, group key epoch, attachment ownership/state, retry reconciliation, commit-before-dispatch and 200 replay/201 create statuses. |
+| POST `/chats/<id>/study-documents` | Shares an existing ready, owned Study Hub source through a ready `MessageAttachment` and message; uses `Document`, `DocumentContent`, chat models, serializers and realtime dispatch. | This is source-document sharing, not generated-artifact sharing, Library publishing or a new storage upload. Preserve ownership/removal/readiness checks and no-copy reference semantics. |
+| POST `/chats/<id>/attachments/<attachment_id>/study-hub` | Imports a ready shared source into recipient's Study Hub; `MessageAttachment`, `DocumentContent`, `Document`, `db`. | Preserve 410 when source content is unavailable and idempotent existing-document response. |
+| POST `/chats/<id>/read` | Updates active participant's `last_read_at`; `ConversationParticipant`, `db`. | Current handler checks active membership directly; do not silently replace with a different conversation guard. |
+| PATCH `/chats/<id>` | Renames groups only for group admin/creator; `Conversation`, `ConversationParticipant`, `_get_chat_or_404`, `db`. | Preserve role/creator rule, 100-character validation and updated timestamp. |
+| POST `/chats/<id>/leave` | Soft-leaves groups; `Conversation`, `ConversationParticipant`, `_get_chat_or_404`, `db`. | Preserve direct-chat rejection and last-active-admin protection. |
+| PATCH `/chats/<id>/messages/<message_id>` | Sender-only edit; `Message`, `_get_chat_or_404`, serializer, realtime update dispatch. | Preserve E2EE nonce/key-epoch update and no-edit-after-delete behavior. |
+| DELETE `/chats/<id>/messages/<message_id>` | Sender-only soft delete; clears body/nonce and dispatches update after commit. | Preserve soft-delete semantics and event ordering; never hard-delete messages here. |
+| GET `/chats/<id>/messages/search` | Membership-scoped search; disables search for group E2EE; `Message`, `_get_chat_or_404`, serializer. | Preserve group search disable response, deleted-message filter and 50-row limit. |
+| POST `/chats/<id>/attachments` | Creates an uploading attachment and signed upload URL; `MessageAttachment`, `_get_chat_or_404`, `create_signed_upload_url`, `secrets`, `re`. | Preserve 20 MiB cap, extension sanitization, private path shape, bucket and 503 behavior. |
+| POST `/chats/<id>/attachments/<attachment_id>/uploaded` | Confirms object existence then marks owned, unlinked upload ready; `MessageAttachment`, `storage_object_exists`, `db`. | Preserve owner/conversation checks, one-time uploading state, failed-state commit when object is missing and 409 on reuse. |
+
+## Shared runtime dependencies
+
+- Flask app/request/session/JSON response primitives and the existing `require_csrf` decorator.
+- SQLAlchemy `db` session and the existing chat, user, social-follow and document models.
+- Existing membership and serialization helpers listed above; avoid creating subtly different copies.
+- `CHAT_MESSAGE_CIPHERTEXT_MAX`, `CHAT_ATTACHMENT_MAX_BYTES`, `CHAT_PAGE_SIZE`.
+- `chat_realtime_dispatch.dispatch_message` and `dispatch_message_update`. Message events are emitted after the database commit; keep that ordering.
+- `_ensure_chat_idempotency_schema` and the `chat_message_idempotency` table for retry-safe sends. The route uses PostgreSQL-specific `ON CONFLICT` SQL; do not replace it with an in-memory or non-atomic check.
+- Signed object-storage upload and existence helpers for the two-phase attachment lifecycle.
+- `DocumentContent` reference semantics for Study Hub source sharing/import. Do not copy bytes or route generated AI artifacts through this source-document path.
+
+## Recommended extraction sequence
+
+1. **Characterize before moving:** add real Flask/database route tests for message-request directionality, direct-chat reuse, and create-chat follower restrictions. Current module-contract tests do not replace these runtime contracts.
+2. **Extract request lifecycle only after those tests:** `GET /message-requests`, accept and decline can form a coherent module, but `POST /chats` must be included only if the same tests prove the pending/reuse state transitions remain intact.
+3. **Treat message write as its own high-risk boundary:** first add runtime tests for CSRF, E2EE mode/nonce/key epoch, attachment ownership, idempotency replay/concurrency, commit-before-dispatch and failure recovery. Then inject dispatch and idempotency dependencies explicitly.
+4. **Keep attachment upload separate from message send:** test signed URL creation, storage confirmation, ownership, failed upload and one-time confirmation before extracting.
+5. **Extract group metadata and Study Hub source sharing independently** only after their own route contracts exist. Keep the existing E2EE/group registrar separate.
+6. **Leave Explore directory/search and read-only search routes separate** from mutations unless a tested shared boundary emerges.
+
+## Invariants for any future move
+
+- Preserve endpoint names, methods, paths, registration order, CSRF and authentication behavior, response bodies/statuses, membership rules and error text.
+- Preserve database transaction boundaries, idempotency and dispatch order, E2EE ciphertext/nonce/key-epoch semantics, and attachment ownership/storage states.
+- Preserve the existing UI, navigation, realtime behavior and API calls. This backend refactor must not require frontend changes.
+- Keep `app.py` as the composition root; pass dependencies explicitly and register at the original route positions.
+- Do not perform live storage/provider operations, send real messages, change production data, or invent payout/payment semantics during this work.
+
+**Current conclusion:** the base-chat write surface is not one safe extraction. Its independent lifecycles must be characterized separately. No production route was moved in this mapping pass.
