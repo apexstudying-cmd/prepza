@@ -3248,11 +3248,48 @@ def test_generated_material_read_route_enforces_private_and_cohort_scope(world):
 
 
 def test_follower_only_direct_chat_request_direction_acceptance_and_reuse(world):
-    sender_id = world["student_a"].id
-    recipient = world["student_b"]
-    recipient.who_can_message = "followers"
+    # The module-scoped world is intentionally shared across the real-world
+    # QA suite. Use dedicated participants so earlier chat tests cannot make
+    # this lifecycle test accidentally exercise the existing-chat reuse path.
+    template = world["student_a"]
+    sender_user = User(
+        email="qa.message.request.sender@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-request-sender",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="everyone",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=template.university_id,
+        program_id=template.program_id,
+        session_version=0,
+    )
+    recipient = User(
+        email="qa.message.request.recipient@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-request-recipient",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="followers",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=world["student_b"].university_id,
+        program_id=world["student_b"].program_id,
+        session_version=0,
+    )
+    db.session.add_all([sender_user, recipient])
     db.session.commit()
 
+    sender_id = sender_user.id
     sender = _client_for(sender_id)
     recipient_client = _client_for(recipient.id)
 
