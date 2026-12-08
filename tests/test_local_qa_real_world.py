@@ -3245,3 +3245,63 @@ def test_generated_material_read_route_enforces_private_and_cohort_scope(world):
         f"/documents/{removed_document.id}/materials/{owner_shared.id}"
     )
     assert removed_response.status_code == 404
+
+
+def test_follower_only_direct_chat_request_direction_acceptance_and_reuse(world):
+    sender_id = world["student_a"].id
+    recipient = world["student_b"]
+    recipient.who_can_message = "followers"
+    db.session.commit()
+
+    sender = _client_for(sender_id)
+    recipient_client = _client_for(recipient.id)
+
+    created = sender.post(
+        "/chats",
+        json={"participant_ids": [recipient.id], "is_group": False},
+        headers=_csrf(sender_id),
+    )
+    assert created.status_code == 201
+    created_payload = created.get_json()
+    assert created_payload["status"] == "pending"
+    assert created_payload["reused"] is False
+
+    # A pending request is visible only to its recipient, not the requester,
+    # and it must not appear in either user's accepted chat list.
+    recipient_requests = recipient_client.get("/message-requests")
+    assert recipient_requests.status_code == 200
+    assert [row["conversation_id"] for row in recipient_requests.get_json()["requests"]] == [
+        created_payload["id"]
+    ]
+    sender_requests = sender.get("/message-requests")
+    assert sender_requests.status_code == 200
+    assert sender_requests.get_json()["requests"] == []
+    assert sender.get("/chats").get_json()["chats"] == []
+    assert recipient_client.get("/chats").get_json()["chats"] == []
+
+    accepted = recipient_client.post(
+        f"/chats/{created_payload['id']}/accept-request",
+        headers=_csrf(recipient.id),
+    )
+    assert accepted.status_code == 200
+    assert accepted.get_json() == {
+        "id": created_payload["id"],
+        "status": "accepted",
+    }
+    assert recipient_client.get("/message-requests").get_json()["requests"] == []
+
+    # Repeating the original request must reuse the accepted direct chat,
+    # rather than creating a duplicate or returning a stale pending status.
+    reused = sender.post(
+        "/chats",
+        json={"participant_ids": [recipient.id], "is_group": False},
+        headers=_csrf(sender_id),
+    )
+    assert reused.status_code == 200
+    assert reused.get_json() == {
+        "id": created_payload["id"],
+        "reused": True,
+        "status": "accepted",
+    }
+    assert len(sender.get("/chats").get_json()["chats"]) == 1
+    assert len(recipient_client.get("/chats").get_json()["chats"]) == 1
