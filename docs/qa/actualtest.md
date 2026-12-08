@@ -825,3 +825,10 @@ Added [CHAT_WRITE_EXTRACTION_MAP.md](architecture/CHAT_WRITE_EXTRACTION_MAP.md),
 Next code task: add real Flask/database runtime contracts for message-request directionality and create-chat reuse/follower restrictions before extracting that lifecycle. Do not move the higher-risk message-send path until its idempotency/concurrency, E2EE, attachment ownership and commit-before-realtime-dispatch contracts have runtime coverage. The generation POST/job/quota/usage group also remains coupled and must be mapped separately.
 
 Release remains **BLOCKED**. Paystack ambassador-transfer helpers and money-state semantics are unresolved; provider staging (Paystack/SES/OpenAI/R2/audio), native page-text migration/backfill and human-reviewed citations, external Sentry delivery/request-ID propagation, independent B2B viewability, human Shop/Home/PWA sign-off, performance and deployment authorization remain open. No live transaction, production data change or deployment occurred.
+
+
+## 2026-12-08 — follower-only direct-chat request lifecycle coverage
+
+Added `test_follower_only_direct_chat_request_direction_acceptance_and_reuse` to `tests/test_local_qa_real_world.py` on PR #79 (code/test commit `8064d51bb4c7fc42e6e1d8744d2d5d504f687779`). The real Flask/disposable-PostgreSQL test covers: a non-follower initiating a direct message to a `who_can_message=followers` recipient; pending status; recipient-only visibility in `/message-requests`; exclusion from accepted `/chats` for both parties; recipient acceptance; and idempotent reuse of the now-accepted direct chat by the original sender. It changes tests only; no production route, authorization, database schema, UI, or chat behavior changed.
+
+**Verification status on `8064d51bb4c7fc42e6e1d8744d2d5d504f687779`: NOT_TESTED.** GitHub Actions returned no workflow runs for this commit at the time of inspection. Do not treat prior green CI on `11e16eb08ef8ab605d178e605ea7e96a5d1b539c` as evidence for this new test. Focused disposable-PostgreSQL execution and exact-head Release Browser/Backend CI are still required.
