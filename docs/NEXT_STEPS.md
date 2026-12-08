@@ -1275,3 +1275,8 @@ Added [CHAT_WRITE_EXTRACTION_MAP.md](architecture/CHAT_WRITE_EXTRACTION_MAP.md),
 Next code task: add real Flask/database runtime contracts for message-request directionality and create-chat reuse/follower restrictions before extracting that lifecycle. Do not move the higher-risk message-send path until its idempotency/concurrency, E2EE, attachment ownership and commit-before-realtime-dispatch contracts have runtime coverage. The generation POST/job/quota/usage group also remains coupled and must be mapped separately.
 
 Release remains **BLOCKED**. Paystack ambassador-transfer helpers and money-state semantics are unresolved; provider staging (Paystack/SES/OpenAI/R2/audio), native page-text migration/backfill and human-reviewed citations, external Sentry delivery/request-ID propagation, independent B2B viewability, human Shop/Home/PWA sign-off, performance and deployment authorization remain open. No live transaction, production data change or deployment occurred.
+
+
+## 2026-12-08 — chat request lifecycle regression pending verification
+
+A real disposable-PostgreSQL test was added on PR #79 to characterize follower-only direct-message request directionality, recipient acceptance, accepted-chat visibility, and reuse by the original sender. Test commit: `8064d51bb4c7fc42e6e1d8744d2d5d504f687779`. QA notes and actual test record explicitly mark this test NOT_TESTED because no GitHub Actions run was returned for that commit when checked. Next: obtain a focused disposable-PostgreSQL run and exact-head Backend Shared Extension + Release Browser results before extracting this route lifecycle. Do not treat the previous green head as verification for the new test.
