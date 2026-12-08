@@ -1280,3 +1280,8 @@ Release remains **BLOCKED**. Paystack ambassador-transfer helpers and money-stat
 ## 2026-12-08 — chat request lifecycle regression pending verification
 
 A real disposable-PostgreSQL test was added on PR #79 to characterize follower-only direct-message request directionality, recipient acceptance, accepted-chat visibility, and reuse by the original sender. Test commit: `8064d51bb4c7fc42e6e1d8744d2d5d504f687779`. QA notes and actual test record explicitly mark this test NOT_TESTED because no GitHub Actions run was returned for that commit when checked. Next: obtain a focused disposable-PostgreSQL run and exact-head Backend Shared Extension + Release Browser results before extracting this route lifecycle. Do not treat the previous green head as verification for the new test.
+
+
+## 2026-12-08 — chat request test isolation follow-up
+
+The new follower-only direct-chat runtime test initially failed in Release Browser because its shared module-scoped student pair already had an active direct conversation from earlier tests. The route correctly returned the existing-chat reuse response (HTTP 200), while the test expected a newly-created pending request (HTTP 201). The test now creates dedicated users so the request lifecycle is isolated from earlier suite state. This is a test-fixture correction only. The corrected commit is `e1be4f8bb047f62548c132218a660873e1ab631f`; focused disposable-PostgreSQL and exact-head Backend/Release Browser verification remain NOT_TESTED until CI completes. Do not move production routes based on the failed run.
