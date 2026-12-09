@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-12-07",
-  "last_verified_commit": "3aa33094bacd351e8aed7d0ade650b65dc5b5977",
+  "last_verified_date": "2026-12-09",
+  "last_verified_commit": "29e103c76ef16c36247a8fd89533400769663916",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -167,7 +167,7 @@
     }
   ],
   "next_actions": [
-    "Add real Flask/database contracts for base-chat message-request directionality, direct-chat reuse and follower-only pending rules before extracting that lifecycle; preserve the separate read-route and group/E2EE boundaries.",
+    "Architecture: follower-only direct-chat request/create/accept/reuse regression now passes on exact PR #79 head 29e103c76ef16c36247a8fd89533400769663916. Before extracting this lifecycle, add focused runtime coverage for recipient-only decline/delete semantics, CSRF and unauthorized accept/decline, then extract only the request lifecycle with explicit dependencies and unchanged registration order.",
     "Recover the missing Paystack ambassador-transfer helper contract and obtain explicit money-state transition rules for success, failure, reversal, retry and duplicate events. Do not invent state changes or initiate payouts.",
     "Keep the architecture PR draft and unmerged until the remaining boundaries are mapped, all required exact-head checks pass and the user reviews the completed inventory.",
     "Use only safe staging credentials for Paystack/SES/OpenAI/R2/audio checks; all provider-side verification remains NOT_TESTED.",
@@ -178,5 +178,5 @@
     "Keep release BLOCKED while any release-scoped gate remains IN_PROGRESS, NOT_TESTED, DEFERRED or BLOCKED."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "Updated 2026-12-08. PR #79 latest test fixture correction is e1be4f8bb047f62548c132218a660873e1ab631f. The preceding exact-head Release Browser run 48005228557 failed in the new follower-only chat request regression: initial POST /chats returned 200 because the module-scoped shared QA users already had an active direct conversation, while the test expected 201 for a new request. The existing route's reuse response is consistent with its implementation; the test has been isolated with dedicated users. Verification on e1be4f8 is NOT_TESTED pending exact-head Backend Shared Extension and Release Browser runs. Earlier CI on prior heads is not evidence for this correction. No production code or behavior changed. Release remains BLOCKED; provider, payout semantics, retrieval/citation, external monitoring, independent B2B viewability, human UX, performance and deployment gates remain open."
+  "verification_note": "Updated 2026-12-09. PR #79 exact head 29e103c76ef16c36247a8fd89533400769663916 includes the isolated follower-only direct-chat request regression fixture. Exact-head pull_request workflow inventory: 18 runs, 17 succeeded and StudyHub Library Flow was skipped by its path condition (not counted as PASS). Release Browser and Cross-System Regression run 48063436205 passed; Backend Shared Extension Contract run 48063436245 passed; Frontend Build run 48063436231 passed; PostgreSQL Backup Restore Rehearsal run 48063436436 passed both custom dump/restore and existing-database upgrade/data preservation. The passing Release Browser executes the full disposable PostgreSQL QA suite, including test_follower_only_direct_chat_request_direction_acceptance_and_reuse. The test uses dedicated sender/recipient accounts to avoid contamination from the module-scoped shared fixture. No production code, chat behavior, UI, schema, E2EE, or product rule changed. This verifies the request/create/accept/reuse path only; decline behavior, CSRF/unauthorized cases and extraction boundary contracts still need focused characterization before moving handlers. Release remains BLOCKED: provider verification, ambassador transfer semantics, retrieval/citation review, external monitoring, independent B2B viewability, human UX sign-off, performance and deployment readiness remain open."
 }
