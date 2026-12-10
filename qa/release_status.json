@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-12-09",
-  "last_verified_commit": "29e103c76ef16c36247a8fd89533400769663916",
+  "last_verified_date": "2026-12-10",
+  "last_verified_commit": "3864539d42316d3b401aa09297a009241aab6e6f",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -167,7 +167,7 @@
     }
   ],
   "next_actions": [
-    "Architecture: follower-only direct-chat request/create/accept/reuse regression now passes on exact PR #79 head 29e103c76ef16c36247a8fd89533400769663916. Before extracting this lifecycle, add focused runtime coverage for recipient-only decline/delete semantics, CSRF and unauthorized accept/decline, then extract only the request lifecycle with explicit dependencies and unchanged registration order.",
+    "Architecture: follower-only direct-chat request/create/accept/reuse runtime regression is covered. Added a requester-side decline rejection assertion: the original requester receives the existing 404 Message request not found response and the pending request remains visible to its recipient. This new assertion is NOT_TESTED until exact-head disposable PostgreSQL/Release Browser CI runs. Next add recipient decline/delete and CSRF/unauthorized coverage, then extract only the request lifecycle with explicit dependencies and unchanged registration order.",
     "Recover the missing Paystack ambassador-transfer helper contract and obtain explicit money-state transition rules for success, failure, reversal, retry and duplicate events. Do not invent state changes or initiate payouts.",
     "Keep the architecture PR draft and unmerged until the remaining boundaries are mapped, all required exact-head checks pass and the user reviews the completed inventory.",
     "Use only safe staging credentials for Paystack/SES/OpenAI/R2/audio checks; all provider-side verification remains NOT_TESTED.",
@@ -178,5 +178,5 @@
     "Keep release BLOCKED while any release-scoped gate remains IN_PROGRESS, NOT_TESTED, DEFERRED or BLOCKED."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "Updated 2026-12-09. PR #79 exact head 29e103c76ef16c36247a8fd89533400769663916 includes the isolated follower-only direct-chat request regression fixture. Exact-head pull_request workflow inventory: 18 runs, 17 succeeded and StudyHub Library Flow was skipped by its path condition (not counted as PASS). Release Browser and Cross-System Regression run 48063436205 passed; Backend Shared Extension Contract run 48063436245 passed; Frontend Build run 48063436231 passed; PostgreSQL Backup Restore Rehearsal run 48063436436 passed both custom dump/restore and existing-database upgrade/data preservation. The passing Release Browser executes the full disposable PostgreSQL QA suite, including test_follower_only_direct_chat_request_direction_acceptance_and_reuse. The test uses dedicated sender/recipient accounts to avoid contamination from the module-scoped shared fixture. No production code, chat behavior, UI, schema, E2EE, or product rule changed. This verifies the request/create/accept/reuse path only; decline behavior, CSRF/unauthorized cases and extraction boundary contracts still need focused characterization before moving handlers. Release remains BLOCKED: provider verification, ambassador transfer semantics, retrieval/citation review, external monitoring, independent B2B viewability, human UX sign-off, performance and deployment readiness remain open."
+  "verification_note": "Updated 2026-12-10. PR #79 code/test head 3864539d42316d3b401aa09297a009241aab6e6f adds requester-side decline rejection to test_follower_only_direct_chat_request_direction_acceptance_and_reuse. The test asserts the requester cannot decline their own pending request (existing 404 response) and that the request remains visible to the recipient. This is test-only; production routes, UI, schema, E2EE and product behavior are unchanged. Exact-head pull_request workflow query returned zero runs at documentation time; focused disposable PostgreSQL execution and exact-head CI are therefore NOT_TESTED. Previous green evidence on 29e103c does not verify this new assertion. Release remains BLOCKED."
 }
