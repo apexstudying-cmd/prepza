@@ -3316,6 +3316,19 @@ def test_follower_only_direct_chat_request_direction_acceptance_and_reuse(world)
     assert sender.get("/chats").get_json()["chats"] == []
     assert recipient_client.get("/chats").get_json()["chats"] == []
 
+    # The requester must not be able to decline their own pending request.
+    # The recipient remains the only party authorized to accept or decline it.
+    requester_decline = sender.post(
+        f"/chats/{created_payload['id']}/decline-request",
+        headers=_csrf(sender_id),
+    )
+    assert requester_decline.status_code == 404
+    assert requester_decline.get_json() == {"error": "Message request not found"}
+    assert [
+        row["conversation_id"]
+        for row in recipient_client.get("/message-requests").get_json()["requests"]
+    ] == [created_payload["id"]]
+
     accepted = recipient_client.post(
         f"/chats/{created_payload['id']}/accept-request",
         headers=_csrf(recipient.id),
