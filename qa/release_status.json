@@ -1,7 +1,7 @@
 {
   "version": 1,
   "last_verified_date": "2026-12-11",
-  "last_verified_commit": "ce547af35c736e40cc0ff34287b25cff5c445ced",
+  "last_verified_commit": "233dc47d57bbf75035f1aecac5b58de8365f0625",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -167,11 +167,11 @@
     }
   ],
   "next_actions": [
-    "2026-12-11 exact-head reconciliation: PR #79 head ce547af35c736e40cc0ff34287b25cff5c445ced has 17 successful pull-request workflows and one path-conditioned skip. Continue remaining chat request authorization/dependency coverage and generation/document boundaries; do not infer completion from green CI alone.",
-    "Architecture: follower-only direct-chat request/create/accept/reuse runtime regression is covered. Added a requester-side decline rejection assertion: the original requester receives the existing 404 Message request not found response and the pending request remains visible to its recipient. This new assertion is NOT_TESTED until exact-head disposable PostgreSQL/Release Browser CI runs. Next add recipient decline/delete and CSRF/unauthorized coverage, then extract only the request lifecycle with explicit dependencies and unchanged registration order.",
+    "2026-12-11 exact-head reconciliation: PR #79 233dc47d57bbf75035f1aecac5b58de8365f0625 has 18 terminal pull_request workflows: 17 PASS, 1 path-conditioned SKIPPED (StudyHub Library Flow), 0 failed/in-progress. Backend Shared Extension 48730875472: 115 passed; Release Browser 48730875457, Frontend Build 48730875437 and PostgreSQL Backup Restore 48730875482 passed. The requester-side decline rejection assertion from 3864539 is covered by this descendant Release Browser run; no separate local run was performed.",
+    "Chat-request lifecycle remains unready for extraction: add runtime coverage for recipient decline and deletion, CSRF enforcement on request mutations, unauthorized participants, post-decline visibility and route-registry dependency forwarding/order. Keep send/edit/delete, E2EE, attachments and realtime outside this boundary.",
     "Recover the missing Paystack ambassador-transfer helper contract and obtain explicit money-state transition rules for success, failure, reversal, retry and duplicate events. Do not invent state changes or initiate payouts.",
-    "Keep the architecture PR draft and unmerged until the remaining boundaries are mapped, all required exact-head checks pass and the user reviews the completed inventory.",
-    "Use only safe staging credentials for Paystack/SES/OpenAI/R2/audio checks; all provider-side verification remains NOT_TESTED.",
+    "Keep architecture PR #79 draft and unmerged until remaining boundaries are mapped, exact-head checks pass and the user reviews the completed inventory.",
+    "Use only safe staging credentials for Paystack/SES/OpenAI/R2/audio checks; provider-side verification remains NOT_TESTED.",
     "Complete native page-text staging migration/backfill and human-reviewed retrieval/citation accuracy; no paid OCR or billable embeddings without approval.",
     "Verify external Sentry delivery and browser/provider request-ID propagation; automated privacy/correlation tests are not proof of external alert delivery.",
     "Independently validate B2B client-observed viewability or document the limitation before making tamper-proof/CPA claims.",
@@ -179,5 +179,5 @@
     "Keep release BLOCKED while any release-scoped gate remains IN_PROGRESS, NOT_TESTED, DEFERRED or BLOCKED."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "Updated 2026-12-10 against PR #79 documentation head 1d8e73b43b2ea302403b00f0490ccce07abb41d8. The application/test change 3864539d42316d3b401aa09297a009241aab6e6f adds requester-side decline rejection coverage. Exact PR-head Actions inventory on 1d8e73b43b2ea302403b00f0490ccce07abb41d8: 17 workflows PASS and StudyHub Library Flow SKIPPED by path condition. This descendant head includes the test change; Release Browser run 48485163256 and Backend Shared Extension run 48485163254 both PASS. The decline assertion is therefore covered by the passing disposable PostgreSQL QA run. No production code, UI, schema, E2EE or product behavior changed. Release remains BLOCKED by the independently listed provider, transfer semantics, retrieval/citation, monitoring, B2B viewability, human UX, performance and deployment gates."
+  "verification_note": "Updated 2026-12-11 against exact PR #79 head 233dc47d57bbf75035f1aecac5b58de8365f0625. GitHub Actions pull_request inventory: 18 terminal workflows, 17 PASS and StudyHub Library Flow SKIPPED by path condition; zero failed/in-progress. Backend Shared Extension run 48730875472 passed 115 tests (13 warnings); Release Browser 48730875457 passed; Frontend Build 48730875437 passed TypeScript, Vite production build and architecture/PWA audits; PostgreSQL Backup Restore 48730875482 passed both disposable custom dump/restore and existing-database upgrade/data preservation. The requester-side decline rejection assertion added in 3864539 is included in this descendant head and covered by the Release Browser disposable PostgreSQL suite. This does not complete recipient decline/delete, CSRF or route-registration dependency coverage. Release remains BLOCKED by outstanding provider, Paystack transfer semantics, retrieval/citation, monitoring, B2B viewability, UX, performance and deployment gates. No production or live provider operation occurred."
 }
