@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-12-13",
-  "last_verified_commit": "1ea7f34bde7b7ffaf138664f95024e4aeb28a1db",
+  "last_verified_date": "2026-12-14",
+  "last_verified_commit": "049aca217af478b462b69b4c8f86d12d6149aa16",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -78,12 +78,12 @@
     {
       "id": "cross_system_journeys",
       "status": "PASS",
-      "evidence": "Exact PR #79 head 1ea7f34bde7b7ffaf138664f95024e4aeb28a1db (2026-12-13): pull_request workflow inventory contains 18 completed runs; 17 succeeded and StudyHub Library Flow run 48973324673 was SKIPPED by path condition (not counted as PASS). Release Browser 48973324706, Backend Shared Extension 48973324650, Frontend Build 48973324649, PostgreSQL Backup Restore 48973324666, E2EE Chat 48973324809 and E2EE Security 48973324678 all completed successfully. See https://github.com/apexstudying-cmd/prepza/commit/1ea7f34bde7b7ffaf138664f95024e4aeb28a1db/checks. This is CI evidence for the PR branch only; it does not establish live provider or production readiness."
+      "evidence": "Exact current PR #79 head 049aca217af478b462b69b4c8f86d12d6149aa16 (2026-12-14): 18 completed pull_request workflows, 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero failures/in-progress. Release Browser 49230499028, Backend Shared Extension 49230499002, Frontend Build 49230499092, PostgreSQL Backup Restore 49230499124 all PASS. The recipient decline/CSRF test is on ancestor code/test commit 306c4aa and is included in the exact-head Release Browser disposable PostgreSQL QA run. No local test command was run. This is CI evidence only, not provider/production verification."
     },
     {
       "id": "ci_release_workflows",
       "status": "PASS",
-      "evidence": "Exact PR #79 head 1ea7f34bde7b7ffaf138664f95024e4aeb28a1db (2026-12-13): pull_request workflow inventory contains 18 completed runs; 17 succeeded and StudyHub Library Flow run 48973324673 was SKIPPED by path condition (not counted as PASS). Release Browser 48973324706, Backend Shared Extension 48973324650, Frontend Build 48973324649, PostgreSQL Backup Restore 48973324666, E2EE Chat 48973324809 and E2EE Security 48973324678 all completed successfully. See https://github.com/apexstudying-cmd/prepza/commit/1ea7f34bde7b7ffaf138664f95024e4aeb28a1db/checks. This is CI evidence for the PR branch only; it does not establish live provider or production readiness."
+      "evidence": "Exact current PR #79 head 049aca217af478b462b69b4c8f86d12d6149aa16 (2026-12-14): 18 completed pull_request workflows, 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero failures/in-progress. Release Browser 49230499028, Backend Shared Extension 49230499002, Frontend Build 49230499092, PostgreSQL Backup Restore 49230499124 all PASS. The recipient decline/CSRF test is on ancestor code/test commit 306c4aa and is included in the exact-head Release Browser disposable PostgreSQL QA run. No local test command was run. This is CI evidence only, not provider/production verification."
     },
     {
       "id": "existing_database_migration",
@@ -93,7 +93,7 @@
     {
       "id": "clean_full_regression",
       "status": "PASS",
-      "evidence": "Exact PR #79 head 1ea7f34bde7b7ffaf138664f95024e4aeb28a1db (2026-12-13): pull_request workflow inventory contains 18 completed runs; 17 succeeded and StudyHub Library Flow run 48973324673 was SKIPPED by path condition (not counted as PASS). Release Browser 48973324706, Backend Shared Extension 48973324650, Frontend Build 48973324649, PostgreSQL Backup Restore 48973324666, E2EE Chat 48973324809 and E2EE Security 48973324678 all completed successfully. See https://github.com/apexstudying-cmd/prepza/commit/1ea7f34bde7b7ffaf138664f95024e4aeb28a1db/checks. This is CI evidence for the PR branch only; it does not establish live provider or production readiness."
+      "evidence": "Exact current PR #79 head 049aca217af478b462b69b4c8f86d12d6149aa16 (2026-12-14): 18 completed pull_request workflows, 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero failures/in-progress. Release Browser 49230499028, Backend Shared Extension 49230499002, Frontend Build 49230499092, PostgreSQL Backup Restore 49230499124 all PASS. The recipient decline/CSRF test is on ancestor code/test commit 306c4aa and is included in the exact-head Release Browser disposable PostgreSQL QA run. No local test command was run. This is CI evidence only, not provider/production verification."
     },
     {
       "id": "b2b_monetization_integrity",
@@ -178,8 +178,8 @@
     "Complete human Shop/Home/PWA usability sign-off and production backup, monitoring, smoke-test and rollback readiness. Do not deploy without explicit authorization.",
     "Keep release BLOCKED while any release-scoped gate remains IN_PROGRESS, NOT_TESTED, DEFERRED or BLOCKED.",
     "2026-12-12: exact application/test-head inventory on 51024396 is 17 PASS / 1 path-conditioned SKIPPED / 0 failed / 0 in progress. Current docs head 1696bd7 and this subsequent documentation-only head have NOT_TESTED as separate workflow heads; do not transfer the application-head CI result to them.",
-    "2026-12-14: code/test commit 306c4aa adds recipient-side decline and CSRF/outsider authorization regression. Exact-head CI was NOT_TESTED immediately after push (no PR workflow runs returned). Require disposable PostgreSQL Release Browser and Backend Shared Extension results on this SHA before extraction."
+    "2026-12-14 exact-head verification: PR #79 head 049aca217af478b462b69b4c8f86d12d6149aa16 has 18 completed pull_request workflows: 17 PASS, one path-conditioned SKIPPED (StudyHub Library Flow 49230499109), zero FAIL/in-progress. Release Browser 49230499028, Backend Shared Extension 49230499002, Frontend Build 49230499092 and PostgreSQL Backup Restore 49230499124 PASS. Recipient decline/CSRF regression on ancestor 306c4aa is included in the disposable PostgreSQL Release Browser suite. No separate local test command was run."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "2026-12-14 code/test head 306c4aa7dea65d2884a4341a9fbcd3befdda718b adds recipient decline/CSRF regression. Exact-head pull_request workflow query returned zero runs immediately after push; focused disposable PostgreSQL and exact-head CI are NOT_TESTED. Previous workflow results do not cover this new test. Architecture IN_PROGRESS; release BLOCKED. Main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3."
+  "verification_note": "2026-12-14: code/test commit 306c4aa adds recipient decline/CSRF/outsider regression. Current exact PR #79 head 049aca217af478b462b69b4c8f86d12d6149aa16 (docs-only descendant) has 18 completed pull_request workflows: 17 PASS, one path-conditioned SKIPPED, zero FAIL/in-progress. Release Browser 49230499028 and Backend Shared Extension 49230499002 PASS; Frontend Build 49230499092 and PostgreSQL Backup Restore 49230499124 PASS. Test code is on ancestor 306c4aa and included in the exact-head disposable PostgreSQL suite. No local command was run. Architecture IN_PROGRESS; release BLOCKED. Main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3."
 }
