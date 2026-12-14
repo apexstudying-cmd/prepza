@@ -3355,3 +3355,109 @@ def test_follower_only_direct_chat_request_direction_acceptance_and_reuse(world)
     }
     assert len(sender.get("/chats").get_json()["chats"]) == 1
     assert len(recipient_client.get("/chats").get_json()["chats"]) == 1
+
+
+def test_recipient_can_decline_pending_message_request_and_csrf_is_enforced(world):
+    """Only the addressed recipient may decline; the mutation requires CSRF and removes the pending chat."""
+    import app as app_module
+
+    template = world["student_a"]
+    sender_user = User(
+        email="qa.message.decline.sender@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-decline-sender",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="everyone",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=template.university_id,
+        program_id=template.program_id,
+        session_version=0,
+    )
+    recipient = User(
+        email="qa.message.decline.recipient@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-decline-recipient",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="followers",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=world["student_b"].university_id,
+        program_id=world["student_b"].program_id,
+        session_version=0,
+    )
+    outsider = User(
+        email="qa.message.decline.outsider@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-decline-outsider",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="everyone",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=template.university_id,
+        program_id=template.program_id,
+        session_version=0,
+    )
+    db.session.add_all([sender_user, recipient, outsider])
+    db.session.commit()
+
+    sender = _client_for(sender_user.id)
+    recipient_client = _client_for(recipient.id)
+    outsider_client = _client_for(outsider.id)
+    created = sender.post(
+        "/chats",
+        json={"participant_ids": [recipient.id], "is_group": False},
+        headers=_csrf(sender_user.id),
+    )
+    assert created.status_code == 201, created.get_json()
+    conversation_id = created.get_json()["id"]
+
+    # CSRF rejection and a non-participant attempt must leave the request intact.
+    missing_csrf = recipient_client.post(
+        f"/chats/{conversation_id}/decline-request"
+    )
+    assert missing_csrf.status_code == 403
+    unauthorized = outsider_client.post(
+        f"/chats/{conversation_id}/decline-request",
+        headers=_csrf(outsider.id),
+    )
+    assert unauthorized.status_code == 404
+    assert [
+        row["conversation_id"]
+        for row in recipient_client.get("/message-requests").get_json()["requests"]
+    ] == [conversation_id]
+
+    declined = recipient_client.post(
+        f"/chats/{conversation_id}/decline-request",
+        headers=_csrf(recipient.id),
+    )
+    assert declined.status_code == 200
+    assert declined.get_json() == {"status": "declined"}
+    assert db.session.get(app_module.Conversation, conversation_id) is None
+    assert recipient_client.get("/message-requests").get_json()["requests"] == []
+    assert sender.get("/message-requests").get_json()["requests"] == []
+    assert sender.get("/chats").get_json()["chats"] == []
+    assert recipient_client.get("/chats").get_json()["chats"] == []
+
+    # Decline is terminal for this request; replay cannot mutate it again.
+    repeated = recipient_client.post(
+        f"/chats/{conversation_id}/decline-request",
+        headers=_csrf(recipient.id),
+    )
+    assert repeated.status_code == 404
+    assert repeated.get_json() == {"error": "Message request not found"}
