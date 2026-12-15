@@ -1,6 +1,6 @@
 # Base-chat write boundary map
 
-**Inspected:** 2026-12-07  
+**Inspected:** 2026-12-15  
 **Branch:** `refactor/architecture-boundaries-2026-11`  
 **Current PR:** [#79](https://github.com/apexstudying-cmd/prepza/pull/79)  
 **Purpose:** characterize the remaining base-chat write surface before any extraction. This is a dependency map, not an authorization to move handlers as one block.
@@ -64,3 +64,8 @@
 - Do not perform live storage/provider operations, send real messages, change production data, or invent payout/payment semantics during this work.
 
 **Current conclusion:** the base-chat write surface is not one safe extraction. Its independent lifecycles must be characterized separately. No production route was moved in this mapping pass.
+
+
+## 2026-12-15 — verification update
+
+The pending recipient-decline/CSRF regression is verified through descendant PR-head CI on f657977e7cc8a815aa62bf532aec60949b220845. The exact-head Release Browser run 49287965783 passed; the Backend Shared Extension run 49287965886 also passed. The test from ancestor 306c4aa exercises missing-CSRF rejection, outsider denial, request persistence, recipient decline, conversation deletion/list cleanup and replay rejection. This does not yet prove the base-chat request registrar's dependency-forwarding and registration-order contract. No route was moved in this pass.
