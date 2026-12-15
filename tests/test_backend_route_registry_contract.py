@@ -15,6 +15,7 @@ from route_registry import (
     register_admin_audit_routes,
     register_e2ee_key_backup_routes,
     register_paystack_callback_route,
+    register_chat_read_routes,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -441,3 +442,53 @@ def test_e2ee_key_backup_route_registry_forwards_explicit_dependencies(monkeypat
     register_e2ee_key_backup_routes(app, db, UserKey, require_csrf)
 
     assert calls["args"] == (app, db, UserKey, require_csrf)
+
+
+
+def test_chat_read_route_registry_forwards_explicit_dependencies_unchanged(monkeypatch) -> None:
+    app = Flask("prepza-chat-read-registry-contract")
+    message_model = object()
+    get_chat_or_404 = object()
+    serialize_detail = object()
+    serialize_message = object()
+    page_size = 37
+    calls = {}
+    module = ModuleType("chat_read_routes")
+
+    def register(target_app, **dependencies):
+        calls["app"] = target_app
+        calls["dependencies"] = dependencies
+        target_app.add_url_rule(
+            "/registry-contract/chat-read",
+            endpoint="registry_contract_chat_read",
+            view_func=lambda: "registered",
+        )
+
+    module.register_chat_read_routes = register
+    monkeypatch.setitem(sys.modules, "chat_read_routes", module)
+
+    register_chat_read_routes(
+        app,
+        Message=message_model,
+        chat_page_size=page_size,
+        get_chat_or_404=get_chat_or_404,
+        serialize_conversation_detail=serialize_detail,
+        serialize_chat_message=serialize_message,
+    )
+
+    assert calls["app"] is app
+    assert calls["dependencies"] == {
+        "Message": message_model,
+        "chat_page_size": page_size,
+        "get_chat_or_404": get_chat_or_404,
+        "serialize_conversation_detail": serialize_detail,
+        "serialize_chat_message": serialize_message,
+    }
+    registered = {
+        rule.endpoint: rule.rule
+        for rule in app.url_map.iter_rules()
+        if rule.endpoint != "static"
+    }
+    assert registered == {
+        "registry_contract_chat_read": "/registry-contract/chat-read",
+    }
