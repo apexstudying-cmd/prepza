@@ -1417,3 +1417,12 @@ Next: inspect the Paystack webhook/transfer references and remaining base-chat d
 The live PR head advanced six commits beyond the prior 2026-12-17 evidence snapshot. A GitHub compare from 3027161e3ba592127ef8803ac61e836dd7c06c58 to this head confirms all six commits are documentation-only; no application source or tests changed in that interval. The 17 successful workflows therefore provide exact-head CI evidence for the unchanged application code plus its documentation descendant, not additional runtime coverage. No separate local test command was run.
 
 The architecture extraction remains IN_PROGRESS. The PR body still identifies remaining Paystack webhook/transfer characterization, absent ambassador transfer helper definitions and money-state semantics, and remaining document/generation/base-chat boundaries. External provider staging, page-text/index invalidation and human citation review, external monitoring delivery/request-ID propagation, independent B2B viewability, human Shop/Home/PWA sign-off, performance and deployment readiness remain open. Keep PR #79 draft and unmerged. No production or provider operation was performed.
+
+
+## 2026-12-19 — bounded message-request extraction
+
+- [x] Isolate only pending 1:1 request listing, accept and decline in `message_request_routes.py`; keep chat creation, message writes, E2EE, attachments and realtime outside.
+- [x] Pass dependencies explicitly through `route_registry.py` and preserve the original registration position before `GET /chats`.
+- [x] Add route-registry forwarding and URL-map contract tests; include the module in Backend Shared Extension compile/path filters.
+- [ ] Verify the new code with a successful local/backend contract run and exact-head GitHub Actions. The current GitHub runs failed immediately without accessible job logs, so this boundary is NOT VERIFIED and must not be merged yet.
+- [ ] Continue only after verification; then inspect remaining document/generation boundaries and stop expanding architecture once release-critical behavior is covered.
