@@ -12,7 +12,7 @@ PREPZA_AI_ENABLED=false
 
 The switch is read at request time; a restart is not required for the Python code to observe a changed process environment, but hosting dashboards commonly restart the service when environment variables are changed. Set it on every web replica/process.
 
-The switch is deliberately backwards-compatible: if the variable is absent, AI remains enabled. This avoids silently disabling existing deployments. **Therefore, code being merged is not enough to pause spending: the operator must set `PREPZA_AI_ENABLED=false` in the active hosting environment.** No hosting setting has been changed by this repository commit.
+The switch fails closed: if the variable is absent, AI remains disabled. This prevents an omitted setting from unexpectedly creating provider spend. Pytest explicitly enables mocked AI paths so the automated suite continues to exercise both enabled and disabled behavior. **To re-enable AI later, the operator must explicitly set `PREPZA_AI_ENABLED=true` in the active hosting environment.** No hosting setting has been changed by this repository commit.
 
 Accepted true values are `1`, `true`, `yes`, and `on` (case-insensitive). Any other value disables AI.
 
@@ -35,7 +35,7 @@ New generation should return a temporary-unavailable response from the provider 
 
 ## Re-enabling later
 
-Set `PREPZA_AI_ENABLED=true` (or remove the variable) on the Flask application service. Configure and verify the required OpenAI key and, separately, the Kokoro/R2 worker credentials before enabling podcast audio. Run a controlled staging test before enabling this on production. No API keys belong in Git or chat.
+Set `PREPZA_AI_ENABLED=true` on the Flask application service. Do not remove the variable; an absent value is intentionally treated as disabled. Configure and verify the required OpenAI key and, separately, the Kokoro/R2 worker credentials before enabling podcast audio. Run a controlled staging test before enabling this on production. No API keys belong in Git or chat.
 
 ## Verification
 
