@@ -1,0 +1,42 @@
+# Temporarily disabling paid AI features
+
+Prepza keeps its AI implementation and generated-material records in the repository/database. Do not delete AI modules, migrations, prompts, models, or saved artifacts to pause spending.
+
+## Runtime switch
+
+Set this environment variable on the Flask application service:
+
+```env
+PREPZA_AI_ENABLED=false
+```
+
+The switch is read at request time; a restart is not required for the Python code to observe a changed process environment, but hosting dashboards commonly restart the service when environment variables are changed. Set it on every web replica/process.
+
+The switch is deliberately backwards-compatible: if the variable is absent, AI remains enabled. This avoids silently disabling existing deployments. **Therefore, code being merged is not enough to pause spending: the operator must set `PREPZA_AI_ENABLED=false` in the active hosting environment.** No hosting setting has been changed by this repository commit.
+
+Accepted true values are `1`, `true`, `yes`, and `on` (case-insensitive). Any other value disables AI.
+
+## What the switch blocks
+
+- All new requests through the central OpenAI routing boundary, before provider construction/calls.
+- Direct OpenAI adapter calls, as a second server-side guard.
+- Creation/restart of podcast audio jobs through the Flask audio orchestration path.
+- New claims by the separate Kokoro worker control API, so queued-but-unclaimed GPU jobs remain queued while disabled.
+
+A job already claimed by a GPU worker before the switch takes effect may finish. Stop the worker service as well if immediate termination is required; do not kill it mid-upload unless you accept an incomplete audio job.
+
+## What remains available
+
+- Existing saved summaries, quizzes, flashcards, mind maps, podcast scripts, and ready podcast audio remain stored.
+- Existing ready audio/artifacts can still be reused/replayed by their existing read paths.
+- Uploads, document reading, Library/Study Hub, offline study, normal chat/E2EE, Shop, account, and other non-AI functions are not intentionally disabled by this switch.
+
+New generation should return a temporary-unavailable response from the provider boundary. The frontend may still show generation entry points until a separate UI availability flag is wired; this switch is a server-side cost/safety boundary, not a UI redesign.
+
+## Re-enabling later
+
+Set `PREPZA_AI_ENABLED=true` (or remove the variable) on the Flask application service. Configure and verify the required OpenAI key and, separately, the Kokoro/R2 worker credentials before enabling podcast audio. Run a controlled staging test before enabling this on production. No API keys belong in Git or chat.
+
+## Verification
+
+The AI economics workflow runs focused tests for the central switch, provider adapter guard, existing generation reuse, and surrounding AI economics/retrieval contracts. The switch itself does not prove external provider credentials, live provider behavior, production configuration, or cost limits.
