@@ -16,6 +16,7 @@ from route_registry import (
     register_e2ee_key_backup_routes,
     register_paystack_callback_route,
     register_chat_read_routes,
+    register_message_request_routes,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -491,4 +492,58 @@ def test_chat_read_route_registry_forwards_explicit_dependencies_unchanged(monke
     }
     assert registered == {
         "registry_contract_chat_read": "/registry-contract/chat-read",
+    }
+
+
+
+def test_message_request_routes_are_owned_by_the_feature_module_at_original_position() -> None:
+    assert "register_message_request_routes(" in APP_SOURCE
+    assert "def list_message_requests(" not in APP_SOURCE
+    assert "def accept_message_request(" not in APP_SOURCE
+    assert "def decline_message_request(" not in APP_SOURCE
+    assert "from message_request_routes import register_message_request_routes as register" in REGISTRY_SOURCE
+
+    registration = APP_SOURCE.index("register_message_request_routes(")
+    chats_route = APP_SOURCE.index('@app.get("/chats")', registration)
+    assert registration < chats_route
+
+
+def test_message_request_registry_forwards_dependencies_and_registers_exact_routes(monkeypatch) -> None:
+    app = Flask("prepza-message-request-registry-contract")
+    dependencies = {
+        "db": object(),
+        "Conversation": object(),
+        "ConversationParticipant": object(),
+        "User": object(),
+        "Message": object(),
+        "require_csrf": object(),
+        "display_name": object(),
+        "active_participant": object(),
+        "datetime": object(),
+    }
+    calls = {}
+    module = ModuleType("message_request_routes")
+
+    def register(target_app, **kwargs):
+        calls["app"] = target_app
+        calls["dependencies"] = kwargs
+        target_app.add_url_rule("/message-requests", endpoint="list_message_requests", view_func=lambda: "")
+        target_app.add_url_rule("/chats/<int:conversation_id>/accept-request", endpoint="accept_message_request", view_func=lambda conversation_id: "", methods=["POST"])
+        target_app.add_url_rule("/chats/<int:conversation_id>/decline-request", endpoint="decline_message_request", view_func=lambda conversation_id: "", methods=["POST"])
+
+    module.register_message_request_routes = register
+    monkeypatch.setitem(sys.modules, "message_request_routes", module)
+
+    register_message_request_routes(app, **dependencies)
+
+    assert calls == {"app": app, "dependencies": dependencies}
+    routes = {
+        rule.endpoint: (rule.rule, frozenset(rule.methods - {"HEAD", "OPTIONS"}))
+        for rule in app.url_map.iter_rules()
+        if rule.endpoint != "static"
+    }
+    assert routes == {
+        "list_message_requests": ("/message-requests", frozenset({"GET"})),
+        "accept_message_request": ("/chats/<int:conversation_id>/accept-request", frozenset({"POST"})),
+        "decline_message_request": ("/chats/<int:conversation_id>/decline-request", frozenset({"POST"})),
     }
