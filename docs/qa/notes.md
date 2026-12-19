@@ -2849,3 +2849,8 @@ The live source inspection confirms route_registry.py has register_chat_read_rou
 
 No application code was changed in this run. Architecture remains IN_PROGRESS; release remains BLOCKED by missing ambassador-transfer implementations/state semantics, provider staging, retrieval/index invalidation and citation review, external monitoring/request-ID propagation, independent B2B viewability, human Shop/Home/PWA sign-off, performance and deployment readiness.
 
+
+
+## 2026-12-19 — reversible AI feature kill switch
+
+Added `PREPZA_AI_ENABLED` as a runtime server-side switch. The central AI router rejects requests before provider construction, and both direct OpenAI adapter entry points enforce the same guard. The podcast audio orchestrator does not create/restart audio jobs while disabled, and the Kokoro control API refuses new worker claims with HTTP 503. Ready saved materials and already-ready podcast audio continue to be reusable; already-claimed GPU work may finish. The default remains enabled for backwards compatibility, so the active hosting environment must explicitly set `PREPZA_AI_ENABLED=false` to stop new AI spending. No hosting environment was changed, and no provider, paid service, GPU, deployment, or production data was used. Focused regression tests were added to `tests/test_ai_observability.py`; exact-head GitHub Actions verification is pending. See `docs/operations/AI_FEATURE_SWITCH.md`.
