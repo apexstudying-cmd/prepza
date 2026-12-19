@@ -127,3 +127,40 @@ def test_http_request_id_is_used_when_ai_request_has_no_explicit_correlation(mon
     assert completed[0]["http_request_id"] == "http-correlation-from-middleware"
     assert completed[1]["correlation_id"] == "ai-job:7"
     assert completed[1]["http_request_id"] == "http-correlation-from-middleware"
+
+
+
+def test_ai_kill_switch_blocks_routing_before_provider_creation(monkeypatch):
+    provider_created = []
+
+    monkeypatch.setenv("PREPZA_AI_ENABLED", "false")
+    monkeypatch.setattr(
+        ai_service,
+        "_get_provider",
+        lambda: provider_created.append(True),
+    )
+
+    with pytest.raises(ai_service.AIProviderError, match="temporarily unavailable"):
+        ai_service.route_and_generate(ai_service.AIRequest(
+            task="TUTORING", system_prompt="system", user_message="question"
+        ))
+
+    assert provider_created == []
+
+
+def test_ai_kill_switch_blocks_direct_openai_adapter_calls(monkeypatch):
+    request_calls = []
+    monkeypatch.setenv("PREPZA_AI_ENABLED", "0")
+    monkeypatch.setenv("OPENAI_API_KEY", "test-key")
+    monkeypatch.setattr(
+        ai_service.requests,
+        "post",
+        lambda *args, **kwargs: request_calls.append((args, kwargs)),
+    )
+
+    with pytest.raises(ai_service.AIProviderError, match="temporarily unavailable"):
+        ai_service.MultiProvider._openai(
+            "openai:gpt-5-mini", "system", "question", 100
+        )
+
+    assert request_calls == []
