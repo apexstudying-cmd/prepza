@@ -1,3 +1,11 @@
+## Immediate cost-control switch (2026-12-19)
+
+- [x] Add reversible `PREPZA_AI_ENABLED` server-side kill switch at the central AI router and direct OpenAI adapter boundary.
+- [x] Stop new podcast audio job creation and Kokoro worker claims while disabled; preserve ready saved artifacts and replay paths.
+- [x] Document how to disable/re-enable without deleting AI code or saved materials in `docs/operations/AI_FEATURE_SWITCH.md`.
+- [ ] Set `PREPZA_AI_ENABLED=false` in the active hosting environment and verify the setting there. This is an operator action; the repository change does not alter Render/Oracle environment variables.
+- [ ] Confirm exact-head CI for the switch. Do not claim provider staging or production verification from CI.
+
 ## 2026-12-19 — exact PR-head verification and route-boundary inspection
 
 2026-12-19: Exact PR #79 head 8cc36e62dbae23ee3494fd3ae47e994fec6fc5bb. GitHub pull_request inventory: 18 completed workflows; 17 success, 1 skipped (StudyHub Library Flow path condition), 0 failures, 0 in progress. Release Browser/Cross-System Regression https://github.com/apexstudying-cmd/prepza/actions/runs/50294641606 PASS; Backend Shared Extension Contract https://github.com/apexstudying-cmd/prepza/actions/runs/50294641592 PASS; Frontend Build (TypeScript, source-transform/module contracts, production Vite build and audits) https://github.com/apexstudying-cmd/prepza/actions/runs/50294641678 PASS; PostgreSQL Backup Restore Rehearsal https://github.com/apexstudying-cmd/prepza/actions/runs/50294641764 PASS (existing-database upgrade/data preservation and PostgreSQL 17 custom-format backup/restore). Admin Route, Academic Catalog, Student/Frontend contracts, E2EE Chat/Security, B2B, AI generation/economics, Study Hub Runtime, Study navigation, Kokoro worker and Prepza control API also succeeded. StudyHub Library Flow https://github.com/apexstudying-cmd/prepza/actions/runs/50294641598 was SKIPPED, not PASS. This is GitHub Actions evidence for this exact PR head; no local tests were run in this documentation reconciliation. PR #79 remains the sole open PR, draft and unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3.
