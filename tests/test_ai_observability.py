@@ -164,3 +164,9 @@ def test_ai_kill_switch_blocks_direct_openai_adapter_calls(monkeypatch):
         )
 
     assert request_calls == []
+
+
+def test_ai_switch_defaults_to_disabled_when_environment_is_unset(monkeypatch):
+    monkeypatch.delenv("PREPZA_AI_ENABLED", raising=False)
+
+    assert ai_service.ai_features_enabled() is False
