@@ -112,6 +112,11 @@ def start_podcast_audio_processing(material_id, flask_app, notification_id=None)
             )
             return {"job_id": None, "status": "ready", "reused": True}
 
+    # Existing ready audio above remains replayable. Do not queue or restart GPU work
+    # while the global AI switch is off.
+    import ai_service
+    ai_service._require_ai_enabled()
+
     existing_job = (
         AiJob.query
         .filter(
