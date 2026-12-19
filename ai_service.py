@@ -83,7 +83,7 @@ class AIResponse:
 
 def ai_features_enabled() -> bool:
     """Return the server-side AI feature switch (defaults on for compatibility)."""
-    value = os.environ.get("PREPZA_AI_ENABLED", "true").strip().lower()
+    value = os.environ.get("PREPZA_AI_ENABLED", "false").strip().lower()
     return value in {"1", "true", "yes", "on"}
 
 
