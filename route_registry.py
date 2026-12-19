@@ -315,3 +315,39 @@ def register_generated_material_route(
         login_required=login_required,
         can_study_document=can_study_document,
     )
+
+
+
+def register_message_request_routes(
+    app: Any,
+    *,
+    db: Any,
+    Conversation: Any,
+    ConversationParticipant: Any,
+    User: Any,
+    Message: Any,
+    require_csrf: Any,
+    display_name: Any,
+    active_participant: Any,
+    datetime: Any,
+) -> None:
+    """Register the pending 1:1 message-request lifecycle only.
+
+    Message sending, chat creation, E2EE, attachments and realtime remain in
+    their existing owners; this module only owns listing, accepting and
+    declining pending requests.
+    """
+    from message_request_routes import register_message_request_routes as register
+
+    register(
+        app,
+        db=db,
+        Conversation=Conversation,
+        ConversationParticipant=ConversationParticipant,
+        User=User,
+        Message=Message,
+        require_csrf=require_csrf,
+        display_name=display_name,
+        active_participant=active_participant,
+        datetime=datetime,
+    )
