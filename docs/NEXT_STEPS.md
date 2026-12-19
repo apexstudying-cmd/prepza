@@ -3,7 +3,7 @@
 - [x] Add reversible `PREPZA_AI_ENABLED` server-side kill switch at the central AI router and direct OpenAI adapter boundary.
 - [x] Stop new podcast audio job creation and Kokoro worker claims while disabled; preserve ready saved artifacts and replay paths.
 - [x] Document how to disable/re-enable without deleting AI code or saved materials in `docs/operations/AI_FEATURE_SWITCH.md`.
-- [ ] Set `PREPZA_AI_ENABLED=false` in the active hosting environment and verify the setting there. This is an operator action; the repository change does not alter Render/Oracle environment variables.
+- [ ] Verify the active hosting environment has `PREPZA_AI_ENABLED` unset or set to `false`; the code now defaults to disabled. This is an operator verification; the repository change does not alter Render/Oracle environment variables.
 - [ ] Confirm exact-head CI for the switch. Do not claim provider staging or production verification from CI.
 
 ## 2026-12-19 — exact PR-head verification and route-boundary inspection
