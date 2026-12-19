@@ -15,6 +15,7 @@ from ai_service import (
     AIBudgetExceededError,
     AIRateLimitExceededError,
     AIProviderError,
+    ai_features_enabled,
     check_daily_tutor_limit,
     get_monthly_ai_budget_usd,
     get_monthly_ai_spend_usd,
@@ -197,6 +198,8 @@ def register_e2ee_ada_route(app, db, Conversation, ConversationParticipant, Docu
         except AIRateLimitExceededError:
             return jsonify({"error": "Daily Morio limit reached"}), 429
         except AIProviderError:
+            if not ai_features_enabled():
+                return jsonify({"error": "Morio is temporarily unavailable while AI features are paused"}), 503
             return jsonify({"error": "Morio could not answer right now"}), 502
 
         log_usage(user_id, request_type="tutor_message", model=response.model_used,
