@@ -23,7 +23,7 @@ Accepted true values are `1`, `true`, `yes`, and `on` (case-insensitive). Any ot
 - Creation/restart of podcast audio jobs through the Flask audio orchestration path.
 - New claims by the separate Kokoro worker control API, so queued-but-unclaimed GPU jobs remain queued while disabled.
 
-A job already claimed by a GPU worker before the switch takes effect may finish. Stop the worker service as well if immediate termination is required; do not kill it mid-upload unless you accept an incomplete audio job.
+A provider request already sent before the switch takes effect cannot be cancelled and may finish. A podcast job already claimed by a GPU worker may also finish. Stop the worker service as well if immediate termination is required; do not kill it mid-upload unless you accept an incomplete audio job.
 
 ## What remains available
 
