@@ -1426,3 +1426,14 @@ The architecture extraction remains IN_PROGRESS. The PR body still identifies re
 - [x] Add route-registry forwarding and URL-map contract tests; include the module in Backend Shared Extension compile/path filters.
 - [ ] Verify the new code with a successful local/backend contract run and exact-head GitHub Actions. The current GitHub runs failed immediately without accessible job logs, so this boundary is NOT VERIFIED and must not be merged yet.
 - [ ] Continue only after verification; then inspect remaining document/generation boundaries and stop expanding architecture once release-critical behavior is covered.
+
+
+## 2026-12-20 — message-request extraction and exact-head workflow interruption
+
+Live GitHub state: PR #79 remains the only open PR, draft and unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Current head is 7b05fda056db531141fe6bf971b244952a3d2380. The latest code/test ancestor is 91f819af78b6f876680dbb4ca62a09c4ef7e60f3; the current head commit is documentation-only and records the extraction verification limitation.
+
+Source inspection confirms the narrow extraction is present: message_request_routes.py owns only GET /message-requests, POST /chats/<id>/accept-request and POST /chats/<id>/decline-request. route_registry.py forwards db, Conversation, ConversationParticipant, User, Message, require_csrf, display_name, active_participant and datetime. app.py registers it at the former location before GET /chats. Chat creation, message writes, E2EE, attachments and realtime remain outside. The route-registry contract test verifies dependency identity, methods, paths, endpoints and ordering; the existing disposable-PostgreSQL suite covers request authorization/CSRF/decline lifecycle.
+
+Exact pull_request workflow inventory for 7b05fda: 18 completed workflow records; 17 concluded failure and StudyHub Library Flow was skipped by its path condition. Inspection of Backend Shared Extension, Frontend Build, Release Browser and PostgreSQL Backup Restore job records returned no step list/log URL (steps=null); therefore the failures occurred before accessible test-step evidence. Do not interpret them as 17 code-test failures, but equally do not claim the extraction passed. Exact-head code/test verification is NOT_TESTED; workflow execution is FAILED/UNDIAGNOSED. The previous 8cc36e6 head had 17 successful workflows and one path-conditioned skip, but it predates this extraction and cannot verify it.
+
+No local suite was run because no connected working-tree/runtime is available in this run. Do not merge. Next: restore actionable CI execution or run the focused backend/real-PostgreSQL tests in a working checkout, then rerun full exact-head CI. Architecture remains IN_PROGRESS; release remains BLOCKED. No production/provider/payment/deployment operation occurred.
