@@ -227,5 +227,21 @@
     "2026-12-20: PR #79 head 7b05fda056db531141fe6bf971b244952a3d2380. 17 triggered workflows concluded failure before exposing step/log details; StudyHub Library Flow skipped by path condition. Runtime tests NOT_TESTED, failure cause undiagnosed. Message-request extraction source and contract tests inspected; no local runtime available. Keep PR draft/unmerged.",
     "2026-12-21: Inspected current PR #79 head becb482b1e434414eacc8bf50375a6ef5683153b. Exactly 18 pull_request workflow runs: 17 workflow-level failures, one path-conditioned StudyHub Library Flow skip, zero passes. Representative failed jobs (Backend Shared Extension 50592479206, Frontend Build 50592479137, Release Browser 50592479120, PostgreSQL Backup Restore 50592479076) expose steps=null; cause and test-step outcome NOT_TESTED/UNDIAGNOSED. Message-request extraction remains NOT VERIFIED. No local runtime available; no application changes or tests executed. Keep PR draft/unmerged.",
     "2026-12-22: Current PR #79 head d7cece8689e21347d2cc64bd263f9484cbd0dd03 is six documentation-only commits beyond 7b05fda056db531141fe6bf971b244952a3d2380; compare confirms only qa/release_status.json and four documentation files changed. PR #79 is the sole open PR, draft/unmerged, targeting main 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact pull_request inventory on d7cece: 18 workflows, 17 workflow-level failures, one path-conditioned StudyHub Library Flow skip. GitHub accepted rerun requests for all 17 failed workflow runs; rechecks showed retries also completed as failures. Representative latest-attempt jobs (Frontend Build, Backend Shared Extension, Release Browser, and both PostgreSQL restore jobs) returned no steps/log URL; job-log retrieval returned BlobNotFound/404. This is an Actions execution/diagnostic failure, not evidence that 17 application test suites ran and failed. Test-step results and root cause remain NOT_TESTED/UNDIAGNOSED. Do not claim the message-request extraction passes or merge. Source inspection confirms message_request_routes.py owns GET /message-requests and POST accept/decline, with explicit nine-dependency registration in route_registry.py and registry tests importing the registrar. Chat creation, message writes, E2EE, attachments and realtime remain outside. No local checkout/runtime is available, so no local tests were run. Architecture IN_PROGRESS; release BLOCKED. No provider, production-data, payment, paid-infrastructure, merge or deployment action occurred."
-  ]
+  ],
+  "last_inspected_pr_head": "4d8a47929e21ba406c4dbb2bade3ae0fabf26a4d",
+  "current_head_ci": {
+    "inspected_date": "2026-12-22",
+    "event": "pull_request",
+    "head": "4d8a47929e21ba406c4dbb2bade3ae0fabf26a4d",
+    "workflow_runs": 18,
+    "workflow_pass": 0,
+    "workflow_fail": 17,
+    "workflow_skipped": 1,
+    "workflow_in_progress": 0,
+    "test_step_results": "NOT_TESTED",
+    "diagnosis": "UNDIAGNOSED: representative GitHub Actions jobs returned steps=null and logs_url=null; job-log retrieval was unavailable. Workflow-level failures are real, but they do not establish that test commands ran or failed.",
+    "skipped_workflow": "StudyHub Library Flow (path condition)",
+    "prior_code_test_head": "91f819af78b6f876680dbb4ca62a09c4ef7e60f3",
+    "note": "Five commits after documentation head d7cece8689e21347d2cc64bd263f9484cbd0dd03 modify only docs/NEXT_STEPS.md, docs/architecture/CHAT_WRITE_EXTRACTION_MAP.md, docs/qa/actualtest.md, docs/qa/notes.md and qa/release_status.json. This snapshot does not verify new application code."
+  }
 }
