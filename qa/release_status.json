@@ -191,7 +191,7 @@
     "2026-12-16: exact live PR #79 head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, 1 path-conditioned SKIPPED, 0 FAIL/in-progress. The route-registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI. Remaining chat boundary work is runtime route registration/authorization characterization before any extraction; do not infer the broader base-chat lifecycle is complete. Architecture IN_PROGRESS; release BLOCKED."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "2026-12-28: Reconciled against live GitHub PR #79 (sole open PR; draft/unmerged) and exact pull_request workflow inventory for head 67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e. 17 triggered workflows PASS; StudyHub Library Flow SKIPPED by path condition; zero FAIL. Inspected individual jobs for Backend Shared Extension, Frontend Build, Release Browser and PostgreSQL Backup Restore; all relevant steps succeeded, including disposable PostgreSQL/Redis browser QA, TypeScript/production build, backend boundary tests, custom backup/restore and existing-database upgrade preservation. This verifies GitHub Actions on the documentation-only PR head; it is not a local test run, live-provider check, production verification or deployment. Existing release gates are unchanged; overall release remains BLOCKED.",
+  "verification_note": "2026-12-28: Reconciled against live GitHub PR #79 (sole open PR; draft/unmerged) and exact pull_request workflow inventory for head 67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e. 17 triggered workflows PASS; StudyHub Library Flow SKIPPED by path condition; zero FAIL. Inspected individual jobs for Backend Shared Extension, Frontend Build, Release Browser and PostgreSQL Backup Restore; all relevant steps succeeded, including disposable PostgreSQL/Redis browser QA, TypeScript/production build, backend boundary tests, custom backup/restore and existing-database upgrade preservation. This verifies GitHub Actions on the documentation-only PR head; it is not a local test run, live-provider check, production verification or deployment. Existing release gates are unchanged; overall release remains BLOCKED. Documentation reconciliation commit 32f5bf78df9effa5cdbc198440506d83efd7af1d was created after that verification; its own exact-head pull_request CI returned zero runs at the time of inspection and is NOT_TESTED.",
   "history": [
     "2026-12-15: Exact PR #79 pull_request inventory on f657977e7cc8a815aa62bf532aec60949b220845: 18 completed workflow runs; 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser 49287965783, Frontend Build 49287965833, Backend Shared Extension 49287965886, PostgreSQL Backup Restore 49287965941, E2EE Chat 49287965908 and E2EE Security 49287965954 all succeeded. The recipient decline/CSRF regression from ancestor 306c4aa is included in this descendant Release Browser PostgreSQL suite. No separate local test command was run.",
     "2026-12-16: Live GitHub inspection confirms PR #79 is the only open PR, draft/unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact current PR head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser, Frontend Build, Backend Shared Extension, PostgreSQL Backup Restore, E2EE Chat, E2EE Security, B2B, AI Generation, Admin, Academic Catalog, Study Hub Runtime, Student Frontend/Contract, Study Navigation, AI Economics, Kokoro and Prepza Control API all succeeded. The skipped workflow is not counted as a pass. Current-head commit 80abde is a documentation-only commit; the chat read-route registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI run. No separate local test command was run. Architecture remains IN_PROGRESS; release remains BLOCKED. No production data, provider transaction, payout, paid service, merge or deployment occurred.",
@@ -323,111 +323,30 @@
         "SKIPPED": 1
       },
       "scope": "Exact-head GitHub Actions evidence reconciliation; documentation-only update; no local tests or provider/production checks."
+    },
+    {
+      "date": "2026-12-28",
+      "head": "32f5bf78df9effa5cdbc198440506d83efd7af1d",
+      "base": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
+      "workflow_counts": {
+        "NOT_TESTED": 0
+      },
+      "scope": "Documentation-only follow-up; no exact-head CI run had appeared at inspection time."
     }
   ],
-  "last_inspected_pr_head": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
+  "last_inspected_pr_head": "32f5bf78df9effa5cdbc198440506d83efd7af1d",
   "current_head_ci": {
     "checked_at": "2026-12-28",
     "pull_request": 79,
     "event": "pull_request",
-    "head_sha": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
+    "head_sha": "32f5bf78df9effa5cdbc198440506d83efd7af1d",
     "base_sha": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-    "completed_workflows": 18,
-    "pass": 17,
+    "completed_workflows": 0,
+    "pass": 0,
     "fail": 0,
-    "skipped": 1,
+    "skipped": 0,
     "not_tested": 0,
-    "workflows": [
-      {
-        "name": "Backend Academic Catalog Route Contract",
-        "run_id": 44995881214,
-        "status": "PASS"
-      },
-      {
-        "name": "AI generation architecture",
-        "run_id": 44995881303,
-        "status": "PASS"
-      },
-      {
-        "name": "Admin Route Contract",
-        "run_id": 44995881219,
-        "status": "PASS"
-      },
-      {
-        "name": "E2EE Security Regression",
-        "run_id": 44995881221,
-        "status": "PASS"
-      },
-      {
-        "name": "Frontend Build",
-        "run_id": 44995881231,
-        "status": "PASS"
-      },
-      {
-        "name": "StudyHub Library Flow",
-        "run_id": 44995881299,
-        "status": "SKIPPED"
-      },
-      {
-        "name": "Kokoro GPU worker validation",
-        "run_id": 44995881237,
-        "status": "PASS"
-      },
-      {
-        "name": "Student Frontend Contract",
-        "run_id": 44995881298,
-        "status": "PASS"
-      },
-      {
-        "name": "Backend Shared Extension Contract",
-        "run_id": 44995881338,
-        "status": "PASS"
-      },
-      {
-        "name": "PostgreSQL Backup Restore Rehearsal",
-        "run_id": 44995881288,
-        "status": "PASS"
-      },
-      {
-        "name": "Study navigation polish",
-        "run_id": 44995881351,
-        "status": "PASS"
-      },
-      {
-        "name": "Student contract validation",
-        "run_id": 44995881229,
-        "status": "PASS"
-      },
-      {
-        "name": "B2B contract validation",
-        "run_id": 44995881312,
-        "status": "PASS"
-      },
-      {
-        "name": "Prepza control API",
-        "run_id": 44995881400,
-        "status": "PASS"
-      },
-      {
-        "name": "AI economics validation",
-        "run_id": 44995881263,
-        "status": "PASS"
-      },
-      {
-        "name": "E2EE Chat Validation",
-        "run_id": 44995881269,
-        "status": "PASS"
-      },
-      {
-        "name": "Study Hub Runtime Regression",
-        "run_id": 44995881302,
-        "status": "PASS"
-      },
-      {
-        "name": "Release Browser and Cross-System Regression",
-        "run_id": 44995881226,
-        "status": "PASS"
-      }
-    ]
+    "status": "NOT_TESTED",
+    "note": "Documentation-only commit created after exact-head verification of application/test ancestor 67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e. No pull_request workflow runs were returned at inspection time. Do not inherit ancestor workflow results as current-commit CI."
   }
 }
