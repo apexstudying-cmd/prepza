@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-12-23",
-  "last_verified_commit": "21f18a9ceef651c9cd5b2b69c3eb5085d9a18af1",
+  "last_verified_date": "2026-12-28",
+  "last_verified_commit": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, or explicitly approved as an external-provider gate; no NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -191,7 +191,7 @@
     "2026-12-16: exact live PR #79 head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, 1 path-conditioned SKIPPED, 0 FAIL/in-progress. The route-registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI. Remaining chat boundary work is runtime route registration/authorization characterization before any extraction; do not infer the broader base-chat lifecycle is complete. Architecture IN_PROGRESS; release BLOCKED."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "2026-12-23: Reconciled release evidence to exact PR #79 head. All 33 historical gate entries preserved; current exact-head CI snapshot is recorded separately. Workflow-level failures must not be interpreted as confirmed application test failures because job-step outcomes/logs were unavailable. Release remains BLOCKED.",
+  "verification_note": "2026-12-28: Reconciled against live GitHub PR #79 (sole open PR; draft/unmerged) and exact pull_request workflow inventory for head 67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e. 17 triggered workflows PASS; StudyHub Library Flow SKIPPED by path condition; zero FAIL. Inspected individual jobs for Backend Shared Extension, Frontend Build, Release Browser and PostgreSQL Backup Restore; all relevant steps succeeded, including disposable PostgreSQL/Redis browser QA, TypeScript/production build, backend boundary tests, custom backup/restore and existing-database upgrade preservation. This verifies GitHub Actions on the documentation-only PR head; it is not a local test run, live-provider check, production verification or deployment. Existing release gates are unchanged; overall release remains BLOCKED.",
   "history": [
     "2026-12-15: Exact PR #79 pull_request inventory on f657977e7cc8a815aa62bf532aec60949b220845: 18 completed workflow runs; 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser 49287965783, Frontend Build 49287965833, Backend Shared Extension 49287965886, PostgreSQL Backup Restore 49287965941, E2EE Chat 49287965908 and E2EE Security 49287965954 all succeeded. The recipient decline/CSRF regression from ancestor 306c4aa is included in this descendant Release Browser PostgreSQL suite. No separate local test command was run.",
     "2026-12-16: Live GitHub inspection confirms PR #79 is the only open PR, draft/unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact current PR head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser, Frontend Build, Backend Shared Extension, PostgreSQL Backup Restore, E2EE Chat, E2EE Security, B2B, AI Generation, Admin, Academic Catalog, Study Hub Runtime, Student Frontend/Contract, Study Navigation, AI Economics, Kokoro and Prepza Control API all succeeded. The skipped workflow is not counted as a pass. Current-head commit 80abde is a documentation-only commit; the chat read-route registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI run. No separate local test command was run. Architecture remains IN_PROGRESS; release remains BLOCKED. No production data, provider transaction, payout, paid service, merge or deployment occurred.",
@@ -201,174 +201,233 @@
     "2026-12-19: PR #79 advanced from application/test evidence head 8cc36e62 to exact head 94cac7ac. GitHub compare confirms five documentation-only commits; exact-head workflow inventory is 17 PASS, 1 path-conditioned SKIPPED, 0 FAIL, 0 in progress. The updated ledger does not claim new runtime coverage. Base-chat request handlers remain inline; no registrar or extraction was added.",
     "2026-12-19: Added fail-closed PREPZA_AI_ENABLED kill switch on PR #79 application-code head a33b78760022fda9a2e944c27e0665e070852246. Central routing and direct OpenAI adapter calls are guarded; new podcast audio queueing and Kokoro worker claims are blocked; saved ready artifacts remain reusable. The exact-head CI inventory was still running/queued at documentation time. No production or hosting setting changed; release remains BLOCKED."
   ],
-  "last_verified_pr_head": "21f18a9ceef651c9cd5b2b69c3eb5085d9a18af1",
+  "last_verified_pr_head": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
   "exact_head_ci": {
-    "head": "d7cece8689e21347d2cc64bd263f9484cbd0dd03",
+    "head": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
     "event": "pull_request",
     "completed_workflows": 18,
-    "pass": 0,
-    "fail": 17,
-    "not_tested": 17,
+    "pass": 17,
+    "fail": 0,
+    "not_tested": 0,
     "skipped": 1,
-    "workflow_level_failures": 17,
-    "skipped_workflow": "StudyHub Library Flow",
-    "skipped_reason": "Path condition; not counted as PASS.",
-    "rerun_requests_accepted": 17,
-    "rerun_attempts_conclusion": "All 17 retries rechecked as completed failure.",
-    "representative_runs": {
-      "frontend_build": 50799304829,
-      "backend_shared_extension": 50799304673,
-      "release_browser": 50799304770,
-      "postgres_backup_restore": 50799304763
-    },
-    "evidence_type": "Workflow-level failures; representative latest-attempt jobs expose no steps/log_url and log retrieval returns BlobNotFound/404. This is not evidence that application tests ran and failed. Test-step outcomes and root cause are NOT_TESTED/UNDIAGNOSED."
+    "workflow_level_failures": 0,
+    "skipped_workflows": [
+      {
+        "name": "StudyHub Library Flow",
+        "reason": "GitHub Actions concluded skipped; not counted as PASS."
+      }
+    ],
+    "workflows": [
+      {
+        "name": "Backend Academic Catalog Route Contract",
+        "run_id": 44995881214,
+        "status": "PASS"
+      },
+      {
+        "name": "AI generation architecture",
+        "run_id": 44995881303,
+        "status": "PASS"
+      },
+      {
+        "name": "Admin Route Contract",
+        "run_id": 44995881219,
+        "status": "PASS"
+      },
+      {
+        "name": "E2EE Security Regression",
+        "run_id": 44995881221,
+        "status": "PASS"
+      },
+      {
+        "name": "Frontend Build",
+        "run_id": 44995881231,
+        "status": "PASS"
+      },
+      {
+        "name": "StudyHub Library Flow",
+        "run_id": 44995881299,
+        "status": "SKIPPED"
+      },
+      {
+        "name": "Kokoro GPU worker validation",
+        "run_id": 44995881237,
+        "status": "PASS"
+      },
+      {
+        "name": "Student Frontend Contract",
+        "run_id": 44995881298,
+        "status": "PASS"
+      },
+      {
+        "name": "Backend Shared Extension Contract",
+        "run_id": 44995881338,
+        "status": "PASS"
+      },
+      {
+        "name": "PostgreSQL Backup Restore Rehearsal",
+        "run_id": 44995881288,
+        "status": "PASS"
+      },
+      {
+        "name": "Study navigation polish",
+        "run_id": 44995881351,
+        "status": "PASS"
+      },
+      {
+        "name": "Student contract validation",
+        "run_id": 44995881229,
+        "status": "PASS"
+      },
+      {
+        "name": "B2B contract validation",
+        "run_id": 44995881312,
+        "status": "PASS"
+      },
+      {
+        "name": "Prepza control API",
+        "run_id": 44995881400,
+        "status": "PASS"
+      },
+      {
+        "name": "AI economics validation",
+        "run_id": 44995881263,
+        "status": "PASS"
+      },
+      {
+        "name": "E2EE Chat Validation",
+        "run_id": 44995881269,
+        "status": "PASS"
+      },
+      {
+        "name": "Study Hub Runtime Regression",
+        "run_id": 44995881302,
+        "status": "PASS"
+      },
+      {
+        "name": "Release Browser and Cross-System Regression",
+        "run_id": 44995881226,
+        "status": "PASS"
+      }
+    ]
   },
   "verification_history": [
     "2026-12-20: PR #79 head 7b05fda056db531141fe6bf971b244952a3d2380. 17 triggered workflows concluded failure before exposing step/log details; StudyHub Library Flow skipped by path condition. Runtime tests NOT_TESTED, failure cause undiagnosed. Message-request extraction source and contract tests inspected; no local runtime available. Keep PR draft/unmerged.",
     "2026-12-21: Inspected current PR #79 head becb482b1e434414eacc8bf50375a6ef5683153b. Exactly 18 pull_request workflow runs: 17 workflow-level failures, one path-conditioned StudyHub Library Flow skip, zero passes. Representative failed jobs (Backend Shared Extension 50592479206, Frontend Build 50592479137, Release Browser 50592479120, PostgreSQL Backup Restore 50592479076) expose steps=null; cause and test-step outcome NOT_TESTED/UNDIAGNOSED. Message-request extraction remains NOT VERIFIED. No local runtime available; no application changes or tests executed. Keep PR draft/unmerged.",
-    "2026-12-22: Current PR #79 head d7cece8689e21347d2cc64bd263f9484cbd0dd03 is six documentation-only commits beyond 7b05fda056db531141fe6bf971b244952a3d2380; compare confirms only qa/release_status.json and four documentation files changed. PR #79 is the sole open PR, draft/unmerged, targeting main 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact pull_request inventory on d7cece: 18 workflows, 17 workflow-level failures, one path-conditioned StudyHub Library Flow skip. GitHub accepted rerun requests for all 17 failed workflow runs; rechecks showed retries also completed as failures. Representative latest-attempt jobs (Frontend Build, Backend Shared Extension, Release Browser, and both PostgreSQL restore jobs) returned no steps/log URL; job-log retrieval returned BlobNotFound/404. This is an Actions execution/diagnostic failure, not evidence that 17 application test suites ran and failed. Test-step results and root cause remain NOT_TESTED/UNDIAGNOSED. Do not claim the message-request extraction passes or merge. Source inspection confirms message_request_routes.py owns GET /message-requests and POST accept/decline, with explicit nine-dependency registration in route_registry.py and registry tests importing the registrar. Chat creation, message writes, E2EE, attachments and realtime remain outside. No local checkout/runtime is available, so no local tests were run. Architecture IN_PROGRESS; release BLOCKED. No provider, production-data, payment, paid-infrastructure, merge or deployment action occurred."
+    "2026-12-22: Current PR #79 head d7cece8689e21347d2cc64bd263f9484cbd0dd03 is six documentation-only commits beyond 7b05fda056db531141fe6bf971b244952a3d2380; compare confirms only qa/release_status.json and four documentation files changed. PR #79 is the sole open PR, draft/unmerged, targeting main 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact pull_request inventory on d7cece: 18 workflows, 17 workflow-level failures, one path-conditioned StudyHub Library Flow skip. GitHub accepted rerun requests for all 17 failed workflow runs; rechecks showed retries also completed as failures. Representative latest-attempt jobs (Frontend Build, Backend Shared Extension, Release Browser, and both PostgreSQL restore jobs) returned no steps/log URL; job-log retrieval returned BlobNotFound/404. This is an Actions execution/diagnostic failure, not evidence that 17 application test suites ran and failed. Test-step results and root cause remain NOT_TESTED/UNDIAGNOSED. Do not claim the message-request extraction passes or merge. Source inspection confirms message_request_routes.py owns GET /message-requests and POST accept/decline, with explicit nine-dependency registration in route_registry.py and registry tests importing the registrar. Chat creation, message writes, E2EE, attachments and realtime remain outside. No local checkout/runtime is available, so no local tests were run. Architecture IN_PROGRESS; release BLOCKED. No provider, production-data, payment, paid-infrastructure, merge or deployment action occurred.",
+    {
+      "date": "2026-12-28",
+      "head": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
+      "base": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
+      "workflow_counts": {
+        "PASS": 17,
+        "SKIPPED": 1
+      },
+      "scope": "Exact-head GitHub Actions evidence reconciliation; documentation-only update; no local tests or provider/production checks."
+    }
   ],
-  "last_inspected_pr_head": "21f18a9ceef651c9cd5b2b69c3eb5085d9a18af1",
+  "last_inspected_pr_head": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
   "current_head_ci": {
-    "checked_at": "2026-12-23",
+    "checked_at": "2026-12-28",
     "pull_request": 79,
     "event": "pull_request",
-    "head_sha": "21f18a9ceef651c9cd5b2b69c3eb5085d9a18af1",
+    "head_sha": "67d6c0b28a447c250aca3af10d70ebd1d6cb6a4e",
     "base_sha": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
     "completed_workflows": 18,
-    "pass": 0,
-    "fail": 17,
+    "pass": 17,
+    "fail": 0,
     "skipped": 1,
-    "not_tested": 17,
+    "not_tested": 0,
     "workflows": [
       {
         "name": "Backend Academic Catalog Route Contract",
-        "run_id": 51055418740,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418740",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "AI economics validation",
-        "run_id": 51055418742,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418742",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Study navigation polish",
-        "run_id": 51055418744,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418744",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Student contract validation",
-        "run_id": 51055418988,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418988",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Study Hub Runtime Regression",
-        "run_id": 51055418733,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418733",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Student Frontend Contract",
-        "run_id": 51055418770,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418770",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "B2B contract validation",
-        "run_id": 51055418866,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418866",
-        "test_step_result": "NOT_TESTED"
+        "run_id": 44995881214,
+        "status": "PASS"
       },
       {
         "name": "AI generation architecture",
-        "run_id": 51055418825,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418825",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Prepza control API",
-        "run_id": 51055419003,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055419003",
-        "test_step_result": "NOT_TESTED"
+        "run_id": 44995881303,
+        "status": "PASS"
       },
       {
         "name": "Admin Route Contract",
-        "run_id": 51055418771,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418771",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "StudyHub Library Flow",
-        "run_id": 51055418974,
-        "status": "SKIPPED",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418974",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Release Browser and Cross-System Regression",
-        "run_id": 51055418765,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418765",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Kokoro GPU worker validation",
-        "run_id": 51055418758,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418758",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Backend Shared Extension Contract",
-        "run_id": 51055419142,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055419142",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "E2EE Chat Validation",
-        "run_id": 51055418824,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418824",
-        "test_step_result": "NOT_TESTED"
-      },
-      {
-        "name": "Frontend Build",
-        "run_id": 51055419159,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055419159",
-        "test_step_result": "NOT_TESTED"
+        "run_id": 44995881219,
+        "status": "PASS"
       },
       {
         "name": "E2EE Security Regression",
-        "run_id": 51055418755,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418755",
-        "test_step_result": "NOT_TESTED"
+        "run_id": 44995881221,
+        "status": "PASS"
+      },
+      {
+        "name": "Frontend Build",
+        "run_id": 44995881231,
+        "status": "PASS"
+      },
+      {
+        "name": "StudyHub Library Flow",
+        "run_id": 44995881299,
+        "status": "SKIPPED"
+      },
+      {
+        "name": "Kokoro GPU worker validation",
+        "run_id": 44995881237,
+        "status": "PASS"
+      },
+      {
+        "name": "Student Frontend Contract",
+        "run_id": 44995881298,
+        "status": "PASS"
+      },
+      {
+        "name": "Backend Shared Extension Contract",
+        "run_id": 44995881338,
+        "status": "PASS"
       },
       {
         "name": "PostgreSQL Backup Restore Rehearsal",
-        "run_id": 51055418786,
-        "status": "FAIL",
-        "url": "https://github.com/apexstudying-cmd/prepza/actions/runs/51055418786",
-        "test_step_result": "NOT_TESTED"
+        "run_id": 44995881288,
+        "status": "PASS"
+      },
+      {
+        "name": "Study navigation polish",
+        "run_id": 44995881351,
+        "status": "PASS"
+      },
+      {
+        "name": "Student contract validation",
+        "run_id": 44995881229,
+        "status": "PASS"
+      },
+      {
+        "name": "B2B contract validation",
+        "run_id": 44995881312,
+        "status": "PASS"
+      },
+      {
+        "name": "Prepza control API",
+        "run_id": 44995881400,
+        "status": "PASS"
+      },
+      {
+        "name": "AI economics validation",
+        "run_id": 44995881263,
+        "status": "PASS"
+      },
+      {
+        "name": "E2EE Chat Validation",
+        "run_id": 44995881269,
+        "status": "PASS"
+      },
+      {
+        "name": "Study Hub Runtime Regression",
+        "run_id": 44995881302,
+        "status": "PASS"
+      },
+      {
+        "name": "Release Browser and Cross-System Regression",
+        "run_id": 44995881226,
+        "status": "PASS"
       }
-    ],
-    "diagnostic": "Workflow runs completed with conclusion failure. Inspected representative job records for Frontend Build, Backend Shared Extension, Release Browser and PostgreSQL Backup Restore; job payloads contained no step details (steps absent/null) and no logs URL. Therefore workflow-level failures are confirmed, but underlying test commands and root causes are NOT_TESTED/UNDIAGNOSED. StudyHub Library Flow was skipped by path condition.",
-    "application_source_changed_in_this_run": false
+    ]
   }
 }
