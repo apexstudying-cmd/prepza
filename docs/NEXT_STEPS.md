@@ -1,3 +1,13 @@
+## 2026-12-29 — first student-beta scope freeze
+
+- [x] Ambassador program and payouts postponed until after launch; reversible code pause is implemented and CI-verified.
+- [x] B2B advertising monetization/viewability claims are post-launch; preserve code, but do not make CPA or tamper-proof viewability claims for the first student beta.
+- [x] AI generation/retrieval/citation features remain disabled for the first beta under the existing AI kill switch; preserve code and saved-artifact replay, but do not require RAG backfill or human citation review while AI is not offered.
+- [ ] Keep core student journeys, chat/E2EE, uploads, Library, Study Hub and Shop in the launch acceptance scope. Shop live payment/provider checks and human UX sign-off remain open.
+- [ ] Keep provider verification, external monitoring, Home/PWA sign-off, performance and hosting/deployment readiness as active release work.
+
+Only the first three items above are intentionally post-launch; this does not make the overall release ready. See the release ledger for the remaining active gates.
+
 ## 2026-12-29 — reversible ambassador-program launch pause
 
 - [x] Require explicit opt-in via `PREPZA_AMBASSADOR_ENABLED=true`; unset/missing defaults to disabled, and the existing `ambassador_program_enabled` SystemSetting must also remain true before the feature can run.
@@ -10,7 +20,7 @@
 
 The pause preserves existing ambassador/referral/payout rows and does not alter Paystack webhook confirmation for any transfer already initiated. It does not implement, approve or initiate a payout. The pause is reversible; the ambassador code is retained.
 
-Verification on application/test head `eb584817292573c4d5d0592bc63cb6669345d880`: Backend Shared Extension Contract passed (121 tests, 13 warnings); Admin Route Contract, Frontend Build, Student Frontend Contract, E2EE Security, E2EE Chat, PostgreSQL Backup Restore and other triggered workflows passed. Release Browser/Cross-System Regression was still running at the time of this note; see `qa/release_status.json` for final exact-head inventory.
+Verification on application/test head `a0e020c28248d4b7d3c77da1238e6e9fc3b88367`: exact pull_request inventory completed with 18 workflows — 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero failures. Backend Shared Extension Contract passed (121 tests, 13 warnings); Release Browser/Cross-System Regression passed production image build, disposable PostgreSQL/Redis, Alembic and SQL-ledger migrations, phone/tablet browser checks, Shop buyer/seller/admin journeys, B2B browser-to-ledger regression, full disposable PostgreSQL QA (115 passed, 0 failed) and online/offline generated-artifact journeys. Frontend Build, Student Frontend Contract, Admin Route Contract, E2EE, backup/restore and remaining triggered workflows passed. These are CI/disposable-environment results only; no live provider, production environment or deployment was verified.
 
 ## 2026-12-29 — launch scope decision: ambassador program postponed
 
