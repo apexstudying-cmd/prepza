@@ -69,3 +69,8 @@ The operator confirmed the active local Docker Compose PostgreSQL container is `
 A fresh custom-format backup now exists outside the repository at `../prepza-current-2026-12-29.dump` (472 KB). `pg_restore --list` succeeded. This is archive-readability evidence only; it is not yet a restore rehearsal and does not establish data completeness. The source database was not changed. Do not commit or upload the dump to GitHub; it may contain student data and password hashes.
 
 The observed table count and revision match the historical local inventory. Both current `main` and PR #79 contain migration files through `20261030_shared_study_streak`, so the local DB is behind the code migration head. The exact local working-tree commit still needs to be reported by the operator before deciding which application image/code should be used for the rehearsal. PR #79 remains draft/unmerged. No AWS resource or production endpoint has been changed.
+
+
+## 2026-12-29 — local checkout freshness gate
+
+The operator's local working copy is on `main` at `f747b0d95a6b81cb2868843093546a97e3d09fb5`; the local Alembic code head is `20261030_shared_study_streak`. One untracked file, `## lets learn python.py`, is present and must be preserved. GitHub comparison indicates this checkout is 77 commits behind remote `main` (`7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`) and has no unique commits. Before using local code for any migration rehearsal or deployment build, refresh remote tracking refs and inspect the branch state; do not reset or overwrite the working tree. No migrations or code changes were made during inspection.
