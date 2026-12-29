@@ -2734,9 +2734,10 @@ def test_document_access_denies_direct_id_for_wrong_library_cohort(world):
     assert response.status_code == 404
 
 
-def test_ambassador_payout_request_persists_bundle_and_rejects_duplicates(world):
+def test_ambassador_payout_request_is_blocked_while_program_is_paused(world, monkeypatch):
     """A payout request must persist its Paystack recipient and reserve only unlocked referrals."""
     app_module = __import__("app")
+    monkeypatch.delenv("PREPZA_AMBASSADOR_ENABLED", raising=False)
     now = datetime.utcnow()
 
     ambassador = app_module.Ambassador(
@@ -2781,39 +2782,17 @@ def test_ambassador_payout_request_persists_bundle_and_rejects_duplicates(world)
     endpoint = "/ambassador/payouts/request"
     headers = _csrf(world["student_a"].id)
 
-    missing_names = client.post(
-        endpoint,
-        json={"payout_destination": "+254712345678"},
-        headers=headers,
-    )
-    assert missing_names.status_code == 400
-    assert app_module.AmbassadorPayout.query.count() == 0
-    assert referral.payout_id is None
-
     payload = {
         "payout_destination": "+254712345678",
         "recipient_first_name": "QA",
         "recipient_last_name": "Student",
     }
-    created = client.post(endpoint, json=payload, headers=headers)
-    assert created.status_code == 201, created.get_data(as_text=True)
-    response = created.get_json()
-    assert response == {"id": response["id"], "amount": 600, "status": "pending"}
-
-    payout = db.session.get(app_module.AmbassadorPayout, response["id"])
+    paused = client.post(endpoint, json=payload, headers=headers)
+    assert paused.status_code == 503
+    assert paused.get_json()["error"] == "The ambassador program is paused"
     db.session.refresh(referral)
-    assert payout is not None
-    assert payout.ambassador_id == ambassador.id
-    assert payout.amount == 600
-    assert payout.status == "pending"
-    assert payout.payout_destination == "+254712345678"
-    assert payout.recipient_first_name == "QA"
-    assert payout.recipient_last_name == "Student"
-    assert referral.payout_id == payout.id
-
-    duplicate = client.post(endpoint, json=payload, headers=headers)
-    assert duplicate.status_code == 409
-    assert app_module.AmbassadorPayout.query.count() == 1
+    assert app_module.AmbassadorPayout.query.count() == 0
+    assert referral.payout_id is None
 
 
 def test_student_subscription_billing_registration_and_webhook_dispatch_contract(world, monkeypatch):
@@ -2923,11 +2902,12 @@ def test_student_subscription_billing_registration_and_webhook_dispatch_contract
     assert calls == before_unknown_event
     assert calls == expected_calls
 
-def test_ambassador_transfer_routes_delegate_to_mocked_provider_boundary(world, monkeypatch):
-    """Characterize the transfer call seam without inventing payout state transitions."""
+def test_ambassador_transfer_routes_remain_paused_but_existing_webhooks_are_preserved(world, monkeypatch):
+    """Paused admin actions never initiate transfers; signed callbacks still reconcile legacy transfers."""
     import app as app_module
     import admin_reconciled_ambassadors as admin_routes
 
+    monkeypatch.delenv("PREPZA_AMBASSADOR_ENABLED", raising=False)
     ambassador = app_module.Ambassador.query.filter_by(user_id=world["student_a"].id).first()
     if ambassador is None:
         ambassador = app_module.Ambassador(
@@ -2961,8 +2941,7 @@ def test_ambassador_transfer_routes_delegate_to_mocked_provider_boundary(world, 
         boundary_calls.append(("sync", received_payout.id, received_payout.paystack_transfer_code))
 
     def fake_apply(received_payout, status):
-        # Deliberately record the boundary only. The missing production helper
-        # owns money-state transitions; this mock must not invent them.
+        # Preserve the webhook adapter seam for transfers initiated before the pause.
         applied_statuses.append((received_payout.id, status))
 
     monkeypatch.setattr(admin_routes, "initiate_paystack_transfer", fake_initiate, raising=False)
@@ -2976,31 +2955,26 @@ def test_ambassador_transfer_routes_delegate_to_mocked_provider_boundary(world, 
         json={},
         headers=_csrf(world["admin"].id),
     )
-    assert approved.status_code == 200, approved.get_data(as_text=True)
-    assert approved.get_json() == {
-        "id": payout.id,
-        "status": "approved",
-        "paystack_transfer_code": reference,
-    }
+    assert approved.status_code == 503
     db.session.refresh(payout)
-    assert payout.status == "approved"
-    assert payout.paystack_transfer_code == reference
-    assert boundary_calls == [("initiate", payout.id)]
-    assert applied_statuses == [(payout.id, "success")]
+    assert payout.status == "pending"
+    assert payout.paystack_transfer_code is None
+    assert boundary_calls == []
+    assert applied_statuses == []
 
+    # Simulate a transfer that had already been initiated before the program pause.
+    payout.status = "approved"
+    payout.paystack_transfer_code = reference
+    db.session.commit()
     synced = admin_client.post(
         f"/admin/payouts/{payout.id}/sync-status",
         json={},
         headers=_csrf(world["admin"].id),
     )
-    assert synced.status_code == 200, synced.get_data(as_text=True)
-    assert synced.get_json() == {
-        "id": payout.id,
-        "status": "approved",
-        "rejection_reason": None,
-        "paid_at": None,
-    }
-    assert boundary_calls[-1] == ("sync", payout.id, reference)
+    assert synced.status_code == 503
+    db.session.refresh(payout)
+    assert payout.status == "approved"
+    assert boundary_calls == []
 
     secret = "ci-only-ambassador-transfer-webhook-secret"
     monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
@@ -3023,20 +2997,21 @@ def test_ambassador_transfer_routes_delegate_to_mocked_provider_boundary(world, 
         assert response.get_json() == {"status": "ok"}
 
     assert applied_statuses == [
-        (payout.id, "success"),  # immediate transfer result from the mocked initiation
         (payout.id, "success"),
         (payout.id, "failed"),
         (payout.id, "reversed"),
     ]
-    # The mock is intentionally state-neutral; provider outcome handling remains unimplemented.
+    assert boundary_calls == []
+    # The fake adapter is intentionally state-neutral; the webhook path is unchanged.
     assert payout.status == "approved"
     assert payout.paid_at is None
 
 
-def test_ambassador_transfer_routes_fail_closed_without_provider_helpers(world, monkeypatch):
-    """Missing transfer integrations must never be mistaken for successful payouts."""
+def test_ambassador_transfer_admin_actions_stay_paused_and_webhook_fails_closed_without_adapter(world, monkeypatch):
+    """Paused admin actions are rejected; legacy webhook still fails closed without its adapter."""
     import app as app_module
 
+    monkeypatch.delenv("PREPZA_AMBASSADOR_ENABLED", raising=False)
     ambassador = app_module.Ambassador.query.filter_by(user_id=world["student_a"].id).first()
     if ambassador is None:
         ambassador = app_module.Ambassador(
@@ -3064,13 +3039,13 @@ def test_ambassador_transfer_routes_fail_closed_without_provider_helpers(world, 
         json={},
         headers=_csrf(world["admin"].id),
     )
-    assert approved.status_code == 502
+    assert approved.status_code == 503
     db.session.refresh(payout)
     assert payout.status == "pending"
     assert payout.paystack_transfer_code is None
     assert payout.paid_at is None
 
-    # Exercise status reconciliation with an existing transfer reference.
+    # Existing transfer references remain eligible for the webhook path, not admin sync.
     payout.status = "approved"
     payout.paystack_transfer_code = "qa-transfer-without-provider-adapter"
     db.session.commit()
@@ -3079,13 +3054,11 @@ def test_ambassador_transfer_routes_fail_closed_without_provider_helpers(world, 
         json={},
         headers=_csrf(world["admin"].id),
     )
-    assert synced.status_code == 502
+    assert synced.status_code == 503
     db.session.refresh(payout)
     assert payout.status == "approved"
     assert payout.paid_at is None
 
-    # A validly signed provider event still cannot be acknowledged as applied
-    # when the state-transition adapter is absent.
     secret = "ci-only-transfer-fail-closed-secret"
     monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
     payload = {
