@@ -1,3 +1,18 @@
+## 2026-12-29 — confirmed local database ownership and AWS launch context
+
+The product owner confirms that the PostgreSQL database containing Prepza's student history is currently running on their own computer. Treat that local database as the current data source to preserve for hosting; do not assume the old Render URL is the active database or current deployment. The product owner explicitly says the Render URL previously recorded in project context belongs to an older deployment.
+
+The repository's earlier migration record remains relevant but is not proof of the current machine's live database state: it records a local pre-change dump (`prepza-local-before-reset.dump`, approximately 471 KB), a separate historical Supabase source export, and an incomplete data-import/login verification at the 2026-10-31 checkpoint. Before migration, verify the current local PostgreSQL instance, exact database name, current Alembic revision, active row counts and the existence/freshness of a new backup. Do not assume the historical dump is current or complete.
+
+The product owner reports that USD 100 in AWS credits remain in the account. This is user-confirmed, not independently verified through the AWS credits API. The deployment plan must stay within available credits, use cost alerts/budgets where possible, and must not create paid resources or incur charges beyond credits without explicit approval.
+
+Safety and execution rules:
+- No database restore, Alembic upgrade, endpoint switch, deletion, or production-data mutation until a fresh backup is verified and a disposable restore/migration rehearsal preserves student records.
+- The existing `docker-compose.vps.yml` PostgreSQL service creates a separate database volume and overrides `DATABASE_URL`; do not start it as the production database by default.
+- Keep credentials, connection strings, personal student records and dump files out of GitHub. Record only non-sensitive operational facts and evidence here.
+- Before asking the product owner for another deployment detail, inspect this repository's deployment, migration, QA and learning notes first. Ask only for information that is not recorded or cannot be verified safely.
+- No AWS application resource has been provisioned and no data has been moved as part of this documentation update.
+
 ## 2026-12-15 — exact live PR-head verification and QA reconciliation
 
 2026-12-15: Verified live PR #79 head 7af25148e61cc560c9ba0ac0b3a03485b850cfcb. GitHub reports 18 completed pull_request workflow runs on this exact SHA: 17 success, 1 skipped (StudyHub Library Flow path condition), 0 failures, 0 in-progress. Exact-head runs: Release Browser 49476654696; Frontend Build 49476654645; Backend Shared Extension 49476654744; PostgreSQL Backup Restore 49476654555; E2EE Chat 49476654782; E2EE Security 49476654619; B2B Contract 49476654801; AI Generation 49476654613; Student Contract 49476654623; Admin Route 49476654864; Academic Catalog Route 49476654597; Study Hub Runtime 49476654614; Student Frontend Contract 49476654671; Study Navigation 49476654683; AI Economics 49476654553; Kokoro GPU worker 49476654587; Prepza Control API 49476654581. StudyHub Library Flow run 49476654602 is SKIPPED, not PASS. The recipient decline/CSRF regression is included in the descendant Release Browser disposable-PostgreSQL suite per existing test lineage; no local test command was run in this documentation reconciliation.
