@@ -268,6 +268,9 @@ def register_ambassador_routes(
         if not user_id:
             return jsonify({"error": "Not logged in"}), 401
 
+        if not get_ambassador_settings()["enabled"]:
+            return jsonify({"error": "The ambassador program is paused"}), 503
+
         ambassador = Ambassador.query.filter_by(user_id=user_id).first()
         if not ambassador or ambassador.status != "active":
             return jsonify({"error": "You are not an active ambassador"}), 403
