@@ -197,7 +197,7 @@
     "Use only safe staging credentials for Paystack/SES/OpenAI/R2/audio checks; provider-side verification remains NOT_TESTED.",
     "Verify external Sentry delivery and browser/provider request-ID propagation; automated privacy/correlation tests are not proof of external alert delivery.",
     "Complete human Shop/Home/PWA usability sign-off and production backup, monitoring, smoke-test and rollback readiness. Do not deploy without explicit authorization.",
-    "Keep release BLOCKED while any release-scoped gate remains IN_PROGRESS, NOT_TESTED, DEFERRED or BLOCKED.",
+    "Keep release BLOCKED while any launch-scoped gate remains IN_PROGRESS, NOT_TESTED, FAIL, GRAY, BLOCKED, or DEFERRED without explicit product-owner approval and documented POST_LAUNCH scope.",
     "2026-12-12: exact application/test-head inventory on 51024396 is 17 PASS / 1 path-conditioned SKIPPED / 0 failed / 0 in progress. Current docs head 1696bd7 and this subsequent documentation-only head have NOT_TESTED as separate workflow heads; do not transfer the application-head CI result to them.",
     "2026-12-14 exact-head verification: PR #79 head 049aca217af478b462b69b4c8f86d12d6149aa16 has 18 completed pull_request workflows: 17 PASS, one path-conditioned SKIPPED (StudyHub Library Flow 49230499109), zero FAIL/in-progress. Release Browser 49230499028, Backend Shared Extension 49230499002, Frontend Build 49230499092 and PostgreSQL Backup Restore 49230499124 PASS. Recipient decline/CSRF regression on ancestor 306c4aa is included in the disposable PostgreSQL Release Browser suite. No separate local test command was run.",
     "2026-12-16: exact live PR #79 head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, 1 path-conditioned SKIPPED, 0 FAIL/in-progress. The route-registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI. Remaining chat boundary work is runtime route registration/authorization characterization before any extraction; do not infer the broader base-chat lifecycle is complete. Architecture IN_PROGRESS; release BLOCKED.",
@@ -357,7 +357,7 @@
       "scope": "Latest inspected documentation-only head; exact-head CI not yet returned."
     }
   ],
-  "last_inspected_pr_head": "a0e020c28248d4b7d3c77da1238e6e9fc3b88367",
+  "last_inspected_pr_head": "479430fc52b843369d4dced1ac823c16b9924109",
   "current_head_ci": {
     "checked_at": "2026-12-29",
     "pull_request": 79,
