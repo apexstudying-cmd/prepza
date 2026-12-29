@@ -1,3 +1,17 @@
+## 2026-12-29 — reversible ambassador-program launch pause
+
+- [x] Require explicit opt-in via `PREPZA_AMBASSADOR_ENABLED=true`; unset/missing defaults to disabled, and the existing `ambassador_program_enabled` SystemSetting must also remain true before the feature can run.
+- [x] Block new student applications and payout requests while disabled.
+- [x] Stop new referral attribution at signup and rely on the existing disabled-program guard to suppress new commissions.
+- [x] Block admin approve/reject/suspend/reinstate and payout approve/reject/sync mutations while disabled. Read-only historical admin views remain available.
+- [x] Remove the Ambassador Program entry from the student Profile menu while preserving the screen/module and existing records for later reactivation.
+- [ ] Before deployment, verify the active host does not set `PREPZA_AMBASSADOR_ENABLED=true`. No hosting environment was changed by this repository update.
+- [ ] Reopen only after launch, with approved transfer-state rules, implemented Paystack transfer helpers, dedicated tests and safe provider verification. Re-enable both the environment flag and SystemSetting deliberately; do not merely flip the flag while transfer implementation is incomplete.
+
+The pause preserves existing ambassador/referral/payout rows and does not alter Paystack webhook confirmation for any transfer already initiated. It does not implement, approve or initiate a payout. The pause is reversible; the ambassador code is retained.
+
+Verification on application/test head `eb584817292573c4d5d0592bc63cb6669345d880`: Backend Shared Extension Contract passed (121 tests, 13 warnings); Admin Route Contract, Frontend Build, Student Frontend Contract, E2EE Security, E2EE Chat, PostgreSQL Backup Restore and other triggered workflows passed. Release Browser/Cross-System Regression was still running at the time of this note; see `qa/release_status.json` for final exact-head inventory.
+
 ## 2026-12-29 — launch scope decision: ambassador program postponed
 
 The product owner has decided to postpone the ambassador program until after the initial student launch. Ambassador recruitment, approval/management as a launch feature, Paystack transfer initiation/synchronization, payout state transitions, retries, reversals and transfer webhooks are out of launch scope. Do not implement missing transfer helpers, invent money-state rules, expose ambassador payouts as a launch promise, or initiate transfers. Preserve existing code and data without expanding the feature; review whether any ambassador entry points need to be hidden/disabled for the launch only after inspecting their current UI and route wiring. Reopen this work only when the program is explicitly restarted after launch.
