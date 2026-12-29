@@ -547,3 +547,69 @@ def test_message_request_registry_forwards_dependencies_and_registers_exact_rout
         "accept_message_request": ("/chats/<int:conversation_id>/accept-request", frozenset({"POST"})),
         "decline_message_request": ("/chats/<int:conversation_id>/decline-request", frozenset({"POST"})),
     }
+
+
+PROFILE_SOURCE = (ROOT / "frontend" / "src" / "screens" / "profile" / "ProfileScreen.tsx").read_text(encoding="utf-8")
+ADMIN_AMBASSADOR_SOURCE = (ROOT / "admin_reconciled_ambassadors.py").read_text(encoding="utf-8")
+
+
+def test_ambassador_program_is_opt_in_and_hidden_from_student_profile() -> None:
+    assert '"enabled": os.getenv("PREPZA_AMBASSADOR_ENABLED", "false").strip().lower() in ("1", "true", "yes") and settings.get("ambassador_program_enabled", "true") == "true"' in APP_SOURCE
+    assert "if raw_ref_code and isinstance(raw_ref_code, str) and get_ambassador_settings()[\"enabled\"]:" in APP_SOURCE
+    assert "Ambassador Program" not in PROFILE_SOURCE
+
+
+def test_ambassador_mutation_endpoints_are_paused_for_launch() -> None:
+    mutation_endpoints = (
+        "admin_approve_ambassador",
+        "admin_reject_ambassador",
+        "admin_suspend_ambassador",
+        "admin_reinstate_ambassador",
+        "admin_approve_ambassador_payout",
+        "admin_reject_ambassador_payout",
+        "admin_sync_ambassador_payout_status",
+    )
+    for endpoint in mutation_endpoints:
+        start = ADMIN_AMBASSADOR_SOURCE.index(f"def {endpoint}(")
+        body = ADMIN_AMBASSADOR_SOURCE[start:ADMIN_AMBASSADOR_SOURCE.find("\\n@app.route", start + 1) if ADMIN_AMBASSADOR_SOURCE.find("\\n@app.route", start + 1) >= 0 else len(ADMIN_AMBASSADOR_SOURCE)]
+        assert 'if not get_ambassador_settings()["enabled"]:' in body, endpoint
+
+
+def test_student_ambassador_application_and_payout_request_are_disabled() -> None:
+    app = Flask("prepza-ambassador-launch-pause")
+
+    class RecordingLimiter:
+        def limit(self, _rule):
+            return lambda view: view
+
+    register_ambassador_routes(
+        app,
+        object(),
+        User=object(),
+        Ambassador=object(),
+        Referral=object(),
+        AmbassadorPayout=object(),
+        limiter=RecordingLimiter(),
+        require_csrf=lambda view: view,
+        base_url="https://prepza.example",
+        get_ambassador_settings=lambda: {"enabled": False},
+        compute_ambassador_tier=lambda *_: (1, 10),
+        generate_referral_code=lambda *_: "PREPZA123",
+    )
+
+    client = app.test_client()
+    with client.session_transaction() as session:
+        session["user_id"] = 42
+
+    application = client.post("/ambassador/apply")
+    payout = client.post(
+        "/ambassador/payouts/request",
+        json={
+            "payout_destination": "+254700000000",
+            "recipient_first_name": "Test",
+            "recipient_last_name": "Student",
+        },
+    )
+
+    assert application.status_code == 503
+    assert payout.status_code == 503
