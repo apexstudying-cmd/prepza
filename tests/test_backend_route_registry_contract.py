@@ -577,6 +577,7 @@ def test_ambassador_mutation_endpoints_are_paused_for_launch() -> None:
 
 def test_student_ambassador_application_and_payout_request_are_disabled() -> None:
     app = Flask("prepza-ambassador-launch-pause")
+    app.secret_key = "test-only"
 
     class RecordingLimiter:
         def limit(self, _rule):
