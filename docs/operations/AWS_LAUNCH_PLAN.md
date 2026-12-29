@@ -1,5 +1,16 @@
 # Proposed AWS launch architecture for Prepza
 
+## 2026-12-29 — confirmed database source and credit constraint
+
+The product owner confirms that the student-history PostgreSQL database is on their own computer. This supersedes the earlier open question about whether the active database was on a VPS or managed database service. The old Render URL is from an older deployment and must not be treated as the active application/database endpoint.
+
+A USD 100 AWS credit balance is reported by the product owner; the AWS credits API was not available for independent verification. Treat this as a strict credit ceiling, not permission for ongoing charges after credits are exhausted. No AWS application resources have been provisioned and no student data has been migrated.
+
+The historical local backup and Supabase export described in `docs/engineering/LOCAL_SUPABASE_DATA_MIGRATION_WALKTHROUGH.md` are dated October 2026. They must not be assumed to represent the current live local database. Before any transfer, make and verify a fresh PostgreSQL custom-format backup from the current local database, inspect the current Alembic revision and schema, restore to a disposable target, apply reviewed pending migrations there, and verify student-history row counts, relationships and sequences. Keep the source computer/database unchanged until the AWS copy is verified and rollback is possible.
+
+Do not use the bundled Compose PostgreSQL service as production without an explicit data migration: it creates its own empty volume and currently overrides the application `DATABASE_URL`. Any external-database configuration or production endpoint switch must be tested before deployment. Never commit secrets or student data.
+
+
 **Status:** Proposed decision; no AWS application resources have been provisioned.
 **Decision date:** 2026-10-29
 **Target:** A small, controlled Kenyan student pilot first—not a claim of broad-production capacity.
