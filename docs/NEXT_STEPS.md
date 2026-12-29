@@ -1,3 +1,9 @@
+## 2026-12-29 — launch scope decision: ambassador program postponed
+
+The product owner has decided to postpone the ambassador program until after the initial student launch. Ambassador recruitment, approval/management as a launch feature, Paystack transfer initiation/synchronization, payout state transitions, retries, reversals and transfer webhooks are out of launch scope. Do not implement missing transfer helpers, invent money-state rules, expose ambassador payouts as a launch promise, or initiate transfers. Preserve existing code and data without expanding the feature; review whether any ambassador entry points need to be hidden/disabled for the launch only after inspecting their current UI and route wiring. Reopen this work only when the program is explicitly restarted after launch.
+
+The release ledger marks `ambassador_transfer_integrity` as `DEFERRED`, not PASS. This decision removes ambassador transfers as a launch blocker; it does not verify them. The current application/test head `4b9dc1643db61aaf4850c8cf874fb936ff88bedd` has 17 successful pull-request workflows, one path-conditioned skip and zero failures. The CI result does not verify external providers, hosting or production behavior.
+
 ## Immediate cost-control switch (2026-12-19)
 
 - [x] Add reversible `PREPZA_AI_ENABLED` server-side kill switch at the central AI router and direct OpenAI adapter boundary.
