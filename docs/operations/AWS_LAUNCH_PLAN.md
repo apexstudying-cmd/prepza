@@ -60,3 +60,12 @@ ECS/Fargate is a good managed container platform and removes VM maintenance, but
 - Deploying to production, running migrations on a production database, sending live emails to real users, taking live payments, or starting billable AI/GPU jobs.
 
 This is a proposed architecture and checklist, not evidence of a deployed or production-ready system.
+
+
+## 2026-12-29 — local database backup checkpoint
+
+The operator confirmed the active local Docker Compose PostgreSQL container is `prepza-postgres-1` (healthy). Read-only inspection reported database `prepza`, PostgreSQL `17.11`, size `15 MB`, `112` public tables, and Alembic revision `20261007_doc_material`.
+
+A fresh custom-format backup now exists outside the repository at `../prepza-current-2026-12-29.dump` (472 KB). `pg_restore --list` succeeded. This is archive-readability evidence only; it is not yet a restore rehearsal and does not establish data completeness. The source database was not changed. Do not commit or upload the dump to GitHub; it may contain student data and password hashes.
+
+The observed table count and revision match the historical local inventory. Both current `main` and PR #79 contain migration files through `20261030_shared_study_streak`, so the local DB is behind the code migration head. The exact local working-tree commit still needs to be reported by the operator before deciding which application image/code should be used for the rehearsal. PR #79 remains draft/unmerged. No AWS resource or production endpoint has been changed.
