@@ -536,3 +536,10 @@ A fresh PostgreSQL custom-format backup was created outside the Git repository a
 The observed database table count and Alembic revision match the historical local inventory (112 tables, `20261007_doc_material`). This is useful continuity evidence but is not proof that all expected student-history rows are present. A disposable restore, row-count comparison, foreign-key/integrity checks, sequence checks, and representative login/history checks remain mandatory. Keep the dump private and outside Git; it may contain personal student data and credentials-derived hashes.
 
 GitHub state checked on 2026-12-29: `main` is at `7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`; PR #79 is open and draft, based on that commit, with documentation branch head `46679f9530092ac5746c94daf18220a1a0a4c9e7`. Both refs contain migrations through `20261030_shared_study_streak`; the inspected local database is at `20261007_doc_material`. Do not run `alembic upgrade` against this source database. No data import, migration, AWS provisioning, deployment, or endpoint switch has occurred.
+
+
+## 2026-12-29 — local code checkout and migration head
+
+The operator's local Windows checkout reports branch `main`, commit `f747b0d95a6b81cb2868843093546a97e3d09fb5` (`qa: verify disposable migration revision and tables`), and `python -m alembic heads` reports `20261030_shared_study_streak (head)`. The working tree has one untracked file named `## lets learn python.py`; preserve it and do not add it to the application repository.
+
+GitHub's compare endpoint reports this local commit is 77 commits behind remote `main` at `7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`, with zero unique commits ahead. This comparison is remote evidence; the operator should run `git fetch origin` and inspect `git status -sb`/`git branch -vv` before any pull, checkout, reset, or migration rehearsal. Do not discard the untracked file. The local DB remains at `20261007_doc_material`; no migrations have been run.
