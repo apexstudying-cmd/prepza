@@ -822,7 +822,7 @@ def get_ambassador_settings():
             return default
 
     return {
-        "enabled": settings.get("ambassador_program_enabled", "true") == "true",
+        "enabled": os.getenv("PREPZA_AMBASSADOR_ENABLED", "false").strip().lower() in ("1", "true", "yes") and settings.get("ambassador_program_enabled", "true") == "true",
         "tier1_pct": parse_int("ambassador_tier1_pct", 10),
         "tier2_pct": parse_int("ambassador_tier2_pct", 15),
         "tier3_pct": parse_int("ambassador_tier3_pct", 20),
@@ -1761,7 +1761,7 @@ def signup():
     db.session.commit()
 
     raw_ref_code = data.get("ref")
-    if raw_ref_code and isinstance(raw_ref_code, str):
+    if raw_ref_code and isinstance(raw_ref_code, str) and get_ambassador_settings()["enabled"]:
         try:
             ref_code_clean = raw_ref_code.strip().upper()[:20]
             ambassador = Ambassador.query.filter_by(
