@@ -525,3 +525,14 @@ Directly queried `prepza_migration_test_20261031` using the PostgreSQL service a
 - `study_friend_streak_activity` = EXISTS.
 
 This confirms that the disposable clone advanced to the expected Alembic head and the five expected tables are present. It is a **partial migration rehearsal PASS**, not yet full schema/data-integrity PASS. Column definitions, check/unique constraints, indexes, foreign keys, and preservation of pre-existing records still require inspection before any production-like local database migration or data import.
+
+
+## 2026-12-29 — fresh local PostgreSQL backup
+
+Current live local Compose inspection (operator-provided terminal output): `prepza-postgres-1` is healthy; database `prepza`; PostgreSQL `17.11`; database size `15 MB`; `112` public base tables; Alembic revision `20261007_doc_material`.
+
+A fresh PostgreSQL custom-format backup was created outside the Git repository at `../prepza-current-2026-12-29.dump` (472 KB). The command streamed `pg_dump -Fc` from the running `prepza-postgres-1` container to the host. `pg_restore --list` completed successfully and the temporary `.partial` file was renamed only after the archive check passed. This confirms archive readability, not full restore correctness or data completeness. The source database was not modified.
+
+The observed database table count and Alembic revision match the historical local inventory (112 tables, `20261007_doc_material`). This is useful continuity evidence but is not proof that all expected student-history rows are present. A disposable restore, row-count comparison, foreign-key/integrity checks, sequence checks, and representative login/history checks remain mandatory. Keep the dump private and outside Git; it may contain personal student data and credentials-derived hashes.
+
+GitHub state checked on 2026-12-29: `main` is at `7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`; PR #79 is open and draft, based on that commit, with documentation branch head `46679f9530092ac5746c94daf18220a1a0a4c9e7`. Both refs contain migrations through `20261030_shared_study_streak`; the inspected local database is at `20261007_doc_material`. Do not run `alembic upgrade` against this source database. No data import, migration, AWS provisioning, deployment, or endpoint switch has occurred.
