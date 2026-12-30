@@ -88,6 +88,16 @@ jobs:
         run: python -m alembic upgrade head
       - name: Verify document/material preservation, schema and Shop/streak relationships
         run: python scripts/test_existing_database_migration.py --phase verify
+      - name: Rehearse upgrade from the current local database revision
+        run: |
+          DB_URL="postgresql://prepza:prepza@127.0.0.1:5432"
+          psql "$DB_URL/prepza" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE prepza_from_20261007'
+          CURRENT_DB_URL="postgresql+psycopg2://prepza:prepza@127.0.0.1:5432/prepza_from_20261007"
+          DATABASE_URL="$CURRENT_DB_URL" python -m alembic upgrade 20261007_doc_material
+          DATABASE_URL="$CURRENT_DB_URL" python scripts/test_existing_database_migration.py --phase seed --expected-revision 20261007_doc_material
+          DATABASE_URL="$CURRENT_DB_URL" python -m alembic upgrade head
+          DATABASE_URL="$CURRENT_DB_URL" python scripts/test_existing_database_migration.py --phase verify
+
       - name: Verify preserved data and new schema
         run: |
           DB_URL="postgresql://prepza:prepza@127.0.0.1:5432/prepza"
