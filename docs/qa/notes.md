@@ -2907,3 +2907,14 @@ The current GitHub `main` branch head observed on 2026-12-29 is `7922fa0d27fb275
 ## 2026-12-29 — local checkout commit identified
 
 The operator reports the Windows working copy is on local branch `main` at commit `f747b0d95a6b81cb2868843093546a97e3d09fb5` (`qa: verify disposable migration revision and tables`). `git status --short` showed one untracked file, `## lets learn python.py`; it must be preserved and not added to the product repository. `python -m alembic heads` reports `20261030_shared_study_streak (head)`, consistent with the four pending migration files present in that checkout. GitHub comparison against remote `main` (`7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`) reports the local commit is 77 commits behind and has no unique commits. Do not pull/reset/checkout until remote tracking state is refreshed and the untracked file is safely preserved. No application code has been changed by this inspection.
+
+
+## 2026-12-30 — migration and backup rehearsal verified on exact PR head
+
+PR #79 head `74a700e689158e6cbc9e04b88992d48365028628` completed 18 pull_request workflows: 17 PASS, zero FAIL, and one path-conditioned StudyHub Library Flow SKIPPED. The skipped workflow is not counted as a pass.
+
+PostgreSQL Backup Restore Rehearsal [52712171075](https://github.com/apexstudying-cmd/prepza/actions/runs/52712171075) passed both jobs. The existing-database job upgraded disposable PostgreSQL databases seeded at both `20261005` and the operator's current local revision `20261007_doc_material` to Alembic head, then verified preserved document/material fixtures and expected schema/Shop/streak relationships. The backup job created a PostgreSQL 17 custom-format backup, restored it into a separate disposable database, verified schema/data/Alembic state, and smoke-tested the application against the restored data.
+
+This is CI coverage using representative fixtures. It does **not** mean the operator's actual `../prepza-current-2026-12-29.dump` has been restored or that the real local database has been migrated. That private dump remains outside GitHub and must be rehearsed locally against a disposable database before any upgrade of the original. No production data, provider, payment, paid infrastructure, merge or deployment operation occurred.
+
+Next: perform a local disposable restore of the actual dump, compare restored row counts/critical relationships and sequence state, then rehearse the pending migrations through `20261030_shared_study_streak`. Only after that should we rebuild the local app container and run launch-scope smoke tests. Keep PR #79 draft/unmerged and release BLOCKED until remaining deployment, provider, security/operations and human-signoff gates are evidenced.
