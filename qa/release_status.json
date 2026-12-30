@@ -204,7 +204,7 @@
     "Keep release BLOCKED until all remaining launch-scoped provider, monitoring, Shop/Home/PWA, performance and hosting/deployment gates are verified. Do not merge or deploy without explicit authorization."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "2026-12-30 live GitHub refresh: main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3; sole open PR #79 is draft and unmerged at d7a24b7484128a770dae0d23a09657b1f6eccb36. Exact-head pull_request workflow inventory is 17 PASS, 1 SKIPPED, 0 FAIL. Release remains BLOCKED; successful CI does not clear NOT_TESTED provider, host, monitoring, UX or deployment gates.",
+  "verification_note": "2026-12-30: exact-head CI is verified on PR #79 application/test head d7a24b7484128a770dae0d23a09657b1f6eccb36 (17 PASS, 1 path-conditioned SKIPPED, 0 FAIL). The later documentation-only commits on the same PR branch, currently inspected at 70653c7786d2b919e435c6f56826e6a0dfabefcb, have no associated pull_request workflow runs yet; do not describe the newer documentation head as CI-verified. Main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Release remains BLOCKED.",
   "history": [
     "2026-12-15: Exact PR #79 pull_request inventory on f657977e7cc8a815aa62bf532aec60949b220845: 18 completed workflow runs; 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser 49287965783, Frontend Build 49287965833, Backend Shared Extension 49287965886, PostgreSQL Backup Restore 49287965941, E2EE Chat 49287965908 and E2EE Security 49287965954 all succeeded. The recipient decline/CSRF regression from ancestor 306c4aa is included in this descendant Release Browser PostgreSQL suite. No separate local test command was run.",
     "2026-12-16: Live GitHub inspection confirms PR #79 is the only open PR, draft/unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact current PR head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser, Frontend Build, Backend Shared Extension, PostgreSQL Backup Restore, E2EE Chat, E2EE Security, B2B, AI Generation, Admin, Academic Catalog, Study Hub Runtime, Student Frontend/Contract, Study Navigation, AI Economics, Kokoro and Prepza Control API all succeeded. The skipped workflow is not counted as a pass. Current-head commit 80abde is a documentation-only commit; the chat read-route registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI run. No separate local test command was run. Architecture remains IN_PROGRESS; release remains BLOCKED. No production data, provider transaction, payout, paid service, merge or deployment occurred.",
@@ -302,9 +302,15 @@
         52743476934
       ],
       "notes": "Refreshed exact-head workflow inventory. One path-conditioned StudyHub Library Flow skip is not counted as PASS. No code, production data, provider or deployment changes in this documentation update."
+    },
+    {
+      "date": "2026-12-30",
+      "commit": "70653c7786d2b919e435c6f56826e6a0dfabefcb",
+      "kind": "documentation_head_inspection",
+      "notes": "Current PR #79 documentation-only descendant inspected after release/architecture tracker updates. No exact-head workflow runs were returned for this newer head; CI evidence remains attached to the prior application/test head d7a24b7484128a770dae0d23a09657b1f6eccb36. No test pass is inferred for the documentation-only descendant."
     }
   ],
-  "last_inspected_pr_head": "d7a24b7484128a770dae0d23a09657b1f6eccb36",
+  "last_inspected_pr_head": "70653c7786d2b919e435c6f56826e6a0dfabefcb",
   "current_head_ci": {
     "checked_at": "2026-12-30",
     "pull_request": 79,
