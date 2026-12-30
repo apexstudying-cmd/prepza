@@ -1,3 +1,13 @@
+# Current launch constraint — 2026-12-30 (supersedes the historical Lightsail recommendation below)
+
+The product owner has set a zero/near-zero cash budget for the January pilot. The older USD 24/month Lightsail recommendation below is **not approved** and must not be treated as the current deployment decision. Do not provision Lightsail, EC2, RDS, NAT Gateway, load balancers, paid storage, or any other billable AWS resource without the owner's explicit approval after showing the estimated monthly cost and any free-tier/credit expiry risk.
+
+Current direction: evaluate an AWS Free Tier-eligible minimal deployment only after checking the account's actual eligibility, remaining credits, free-tier expiration and service-specific limits. The reported USD 100 credits have not been independently verified and are not permission to incur ongoing charges. Set billing alerts/budgets before any resource creation. Use Brevo for transactional email in the initial pilot, not SES, until the owner chooses otherwise. AI generation/retrieval and other cost-generating AI features remain out of the January launch scope. Keep student data local until the actual backup has passed a disposable restore/migration rehearsal and a cost-safe target is explicitly approved.
+
+No AWS application resources have been provisioned by this plan. This is a constraint and decision record, not deployment authorization.
+
+---
+
 # Proposed AWS launch architecture for Prepza
 
 ## 2026-12-29 — confirmed database source and credit constraint
