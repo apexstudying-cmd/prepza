@@ -12,6 +12,7 @@ import sys
 from sqlalchemy import create_engine, inspect, text
 
 PREVIOUS_REVISION = "20261005_chat_attach_source_doc"
+CURRENT_LOCAL_REVISION = "20261007_doc_material"
 EXPECTED_HEAD = "20261030_shared_study_streak"
 FIXTURE_ID = 987_654_321
 CONTENT_HASH = "existing-db-migration-rehearsal-v1"
@@ -31,20 +32,30 @@ def current_revision(connection) -> str:
     return str(revision)
 
 
-def seed(engine) -> None:
+def seed(engine, expected_revision: str = PREVIOUS_REVISION) -> None:
     with engine.begin() as connection:
         revision = current_revision(connection)
-        if revision != PREVIOUS_REVISION:
+        if revision != expected_revision:
             raise AssertionError(
-                f"Expected existing database at {PREVIOUS_REVISION}, got {revision}"
+                f"Expected existing database at {expected_revision}, got {revision}"
             )
-        columns = {item["name"] for item in inspect(connection).get_columns(
-            "document_content", schema="public"
-        )}
-        if "material_id" in columns:
+        column_details = {
+            item["name"]: item
+            for item in inspect(connection).get_columns(
+                "document_content", schema="public"
+            )
+        }
+        has_material_id = "material_id" in column_details
+        if expected_revision == PREVIOUS_REVISION and has_material_id:
             raise AssertionError(
-                "Fixture must start before the material_id migration is applied"
+                "The pre-material fixture must not contain document_content.material_id"
             )
+        if expected_revision == CURRENT_LOCAL_REVISION and not has_material_id:
+            raise AssertionError(
+                "The current-local-revision fixture requires document_content.material_id"
+            )
+        if has_material_id and column_details["material_id"]["nullable"] is False:
+            raise AssertionError("document_content.material_id must remain nullable")
 
         connection.execute(
             text(
@@ -214,11 +225,17 @@ def verify(engine) -> None:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--phase", choices=("seed", "verify"), required=True)
+    parser.add_argument(
+        "--expected-revision",
+        choices=(PREVIOUS_REVISION, CURRENT_LOCAL_REVISION),
+        default=PREVIOUS_REVISION,
+        help="Alembic revision at which the populated database fixture starts (seed phase only)",
+    )
     args = parser.parse_args()
     engine = make_engine()
     try:
         if args.phase == "seed":
-            seed(engine)
+            seed(engine, args.expected_revision)
         else:
             verify(engine)
     finally:
