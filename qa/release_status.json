@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-12-30",
-  "last_verified_commit": "d7a24b7484128a770dae0d23a09657b1f6eccb36",
+  "last_verified_date": "2026-12-31",
+  "last_verified_commit": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, explicitly DEFERRED with product-owner approval and documented POST_LAUNCH scope, or explicitly approved as an external-provider gate; no unapproved NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -216,10 +216,10 @@
   ],
   "last_verified_pr_head": "d7a24b7484128a770dae0d23a09657b1f6eccb36",
   "exact_head_ci": {
-    "checked_at": "2026-12-30",
+    "checked_at": "2026-12-31",
     "pull_request": 79,
     "event": "pull_request",
-    "head_sha": "d7a24b7484128a770dae0d23a09657b1f6eccb36",
+    "head_sha": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
     "base_sha": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
     "completed_workflows": 18,
     "pass": 17,
@@ -227,7 +227,7 @@
     "skipped": 1,
     "not_tested": 0,
     "status": "PASS_WITH_SKIP",
-    "note": "2026-12-30: Rechecked live GitHub PR #79 exact head d7a24b7484128a770dae0d23a09657b1f6eccb36. GitHub reports 18 completed pull_request workflow runs: 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL, 0 in progress. PASS run IDs: 52743476927, 52743476913, 52743476977, 52743476974, 52743476911, 52743476968, 52743476940, 52743476924, 52743476985, 52743476922, 52743476917, 52743476928, 52743477096, 52743476937, 52743477048, 52743476902, 52743476934. SKIPPED run: 52743476989. Run links: https://github.com/apexstudying-cmd/prepza/actions/runs/52743476927, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476913, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476977, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476974, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476911, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476968, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476940, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476924, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476985, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476922, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476917, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476928, https://github.com/apexstudying-cmd/prepza/actions/runs/52743477096, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476937, https://github.com/apexstudying-cmd/prepza/actions/runs/52743477048, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476902, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476934. This confirms workflow-level success at the current PR head; it does not independently prove external provider, production, host environment, human UX or deployment behavior. PR #79 remains draft/unmerged; main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3."
+    "note": "2026-12-31: Rechecked PR #79 at exact head ac90d0fd7015d069bd7a53f1582e99a1f174e0f2 against base 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. GitHub returned 18 completed pull_request workflows: 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL, 0 in progress. PASS run IDs: 52746959028, 52746958965, 52746958994, 52746958974, 52746958883, 52746958944, 52746958932, 52746958958, 52746958951, 52746958972, 52746958901, 52746958917, 52746958937, 52746958959, 52746958920, 52746958881, 52746958902. SKIPPED run: 52746958918. This is exact-head GitHub Actions evidence only; no local test command, external provider, production, human UX or deployment verification is implied. PR #79 remains draft/unmerged. Overall release remains BLOCKED."
   },
   "verification_history": [
     "2026-12-29: Exact application/test head a0e020c28248d4b7d3c77da1238e6e9fc3b88367 completed 18 pull_request workflows: 17 PASS, 1 path-conditioned SKIPPED, 0 FAIL. Backend Shared Extension 121 passed; Release Browser 115 passed disposable PostgreSQL QA plus responsive, Shop, B2B and offline browser journeys. Ambassador program pause is CI-verified; ambassador transfers, B2B ad monetization and AI retrieval/citations are explicitly product-owner-approved POST_LAUNCH deferrals. Overall release remains BLOCKED by the remaining active launch gates. No production/provider/merge/deployment action occurred.",
@@ -308,14 +308,44 @@
       "commit": "70653c7786d2b919e435c6f56826e6a0dfabefcb",
       "kind": "documentation_head_inspection",
       "notes": "Current PR #79 documentation-only descendant inspected after release/architecture tracker updates. No exact-head workflow runs were returned for this newer head; CI evidence remains attached to the prior application/test head d7a24b7484128a770dae0d23a09657b1f6eccb36. No test pass is inferred for the documentation-only descendant."
+    },
+    {
+      "date": "2026-12-31",
+      "commit": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
+      "kind": "exact_pr_head_ci_refresh",
+      "pass": 17,
+      "fail": 0,
+      "skipped": 1,
+      "not_tested": 0,
+      "workflow_run_ids": [
+        52746959028,
+        52746958965,
+        52746958994,
+        52746958974,
+        52746958883,
+        52746958944,
+        52746958932,
+        52746958958,
+        52746958951,
+        52746958972,
+        52746958901,
+        52746958917,
+        52746958937,
+        52746958959,
+        52746958920,
+        52746958881,
+        52746958902,
+        52746958918
+      ],
+      "notes": "Exact current PR-head inventory. StudyHub Library Flow was skipped by path condition and is not counted as PASS. No local tests or live provider/production checks were performed."
     }
   ],
-  "last_inspected_pr_head": "70653c7786d2b919e435c6f56826e6a0dfabefcb",
+  "last_inspected_pr_head": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
   "current_head_ci": {
-    "checked_at": "2026-12-30",
+    "checked_at": "2026-12-31",
     "pull_request": 79,
     "event": "pull_request",
-    "head_sha": "d7a24b7484128a770dae0d23a09657b1f6eccb36",
+    "head_sha": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
     "base_sha": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
     "completed_workflows": 18,
     "pass": 17,
@@ -323,6 +353,6 @@
     "skipped": 1,
     "not_tested": 0,
     "status": "PASS_WITH_SKIP",
-    "note": "2026-12-30: Rechecked live GitHub PR #79 exact head d7a24b7484128a770dae0d23a09657b1f6eccb36. GitHub reports 18 completed pull_request workflow runs: 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL, 0 in progress. PASS run IDs: 52743476927, 52743476913, 52743476977, 52743476974, 52743476911, 52743476968, 52743476940, 52743476924, 52743476985, 52743476922, 52743476917, 52743476928, 52743477096, 52743476937, 52743477048, 52743476902, 52743476934. SKIPPED run: 52743476989. Run links: https://github.com/apexstudying-cmd/prepza/actions/runs/52743476927, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476913, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476977, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476974, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476911, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476968, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476940, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476924, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476985, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476922, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476917, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476928, https://github.com/apexstudying-cmd/prepza/actions/runs/52743477096, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476937, https://github.com/apexstudying-cmd/prepza/actions/runs/52743477048, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476902, https://github.com/apexstudying-cmd/prepza/actions/runs/52743476934. This confirms workflow-level success at the current PR head; it does not independently prove external provider, production, host environment, human UX or deployment behavior. PR #79 remains draft/unmerged; main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3."
+    "note": "2026-12-31: Rechecked PR #79 at exact head ac90d0fd7015d069bd7a53f1582e99a1f174e0f2 against base 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. GitHub returned 18 completed pull_request workflows: 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL, 0 in progress. PASS run IDs: 52746959028, 52746958965, 52746958994, 52746958974, 52746958883, 52746958944, 52746958932, 52746958958, 52746958951, 52746958972, 52746958901, 52746958917, 52746958937, 52746958959, 52746958920, 52746958881, 52746958902. SKIPPED run: 52746958918. This is exact-head GitHub Actions evidence only; no local test command, external provider, production, human UX or deployment verification is implied. PR #79 remains draft/unmerged. Overall release remains BLOCKED."
   }
 }
