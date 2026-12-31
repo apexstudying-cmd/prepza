@@ -1,3 +1,15 @@
+## 2026-12-31 — exact PR-head release evidence refresh
+
+- [x] Rechecked the latest `main` ref: `7922fa0d27fb275382e9fa4f46bfe4f242acdcf3` (last commit 2026-11-14). The existing architecture integration PR #79 remains the only open PR, draft and unmerged, targeting that main SHA.
+- [x] Rechecked PR #79 exact head `ac90d0fd7015d069bd7a53f1582e99a1f174e0f2`: 18 completed `pull_request` workflows, **17 PASS, 1 SKIPPED, 0 FAIL**. StudyHub Library Flow was skipped by its path condition and is not counted as a pass.
+- [x] Release Browser/Cross-System Regression run [52746958994](https://github.com/apexstudying-cmd/prepza/actions/runs/52746958994) completed production-image build, disposable PostgreSQL/Redis startup and migrations, responsive browser checks, Shop buyer/seller/admin journeys, B2B browser-to-ledger regression, full disposable PostgreSQL QA, online/offline generated-artifact journeys and screenshot upload.
+- [x] Frontend Build [52746958944](https://github.com/apexstudying-cmd/prepza/actions/runs/52746958944), Backend Shared Extension [52746958932](https://github.com/apexstudying-cmd/prepza/actions/runs/52746958932), and PostgreSQL Backup Restore [52746958972](https://github.com/apexstudying-cmd/prepza/actions/runs/52746958972) completed successfully on that same exact head. Backup/restore includes an existing-database upgrade/data-preservation rehearsal and PostgreSQL 17 custom-format backup/restore into a disposable database.
+- [x] Refreshed `qa/release_status.json` in documentation commit `c576967a757150067787a92508cfece588b26ad8`. It records the exact-head run inventory and keeps the overall release status BLOCKED.
+- [ ] The new documentation commit has not yet received its own exact-head workflow inventory. Do not attribute the preceding 17/1 result to later commits until rechecked.
+- [ ] Provider staging, production host environment, external monitoring delivery, human Shop/Home/PWA sign-off, performance acceptance and deployment remain NOT_TESTED or otherwise open as recorded in the release ledger. No live provider, production, payment, deployment or paid infrastructure operation was performed.
+
+This is GitHub Actions/disposable-environment evidence only. It is not production certification or a claim that all release gates are cleared.
+
 ## 2026-12-29 — first student-beta scope freeze
 
 - [x] Ambassador program and payouts postponed until after launch; reversible code pause is implemented and CI-verified.
