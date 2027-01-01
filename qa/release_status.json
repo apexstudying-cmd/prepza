@@ -1,7 +1,7 @@
 {
   "version": 1,
-  "last_verified_date": "2026-12-31",
-  "last_verified_commit": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
+  "last_verified_date": "2027-01-01",
+  "last_verified_commit": "43ab5a5452c9d5bf767412e14d231c1682d7d275",
   "release_status": "BLOCKED",
   "release_rule": "Freeze is blocked unless every release-scoped gate is PASS, intentionally NOT_RELEASED, explicitly DEFERRED with product-owner approval and documented POST_LAUNCH scope, or explicitly approved as an external-provider gate; no unapproved NOT_TESTED/IN_PROGRESS/FAIL/GRAY gate may remain.",
   "gates": [
@@ -204,7 +204,7 @@
     "Keep release BLOCKED until all remaining launch-scoped provider, monitoring, Shop/Home/PWA, performance and hosting/deployment gates are verified. Do not merge or deploy without explicit authorization."
   ],
   "current_main_commit": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-  "verification_note": "2026-12-30: exact-head CI is verified on PR #79 application/test head d7a24b7484128a770dae0d23a09657b1f6eccb36 (17 PASS, 1 path-conditioned SKIPPED, 0 FAIL). The later documentation-only commits on the same PR branch, currently inspected at 70653c7786d2b919e435c6f56826e6a0dfabefcb, have no associated pull_request workflow runs yet; do not describe the newer documentation head as CI-verified. Main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Release remains BLOCKED.",
+  "verification_note": "2026-12-30: exact-head CI is verified on PR #79 application/test head d7a24b7484128a770dae0d23a09657b1f6eccb36 (17 PASS, 1 path-conditioned SKIPPED, 0 FAIL). The later documentation-only commits on the same PR branch, currently inspected at 70653c7786d2b919e435c6f56826e6a0dfabefcb, have no associated pull_request workflow runs yet; do not describe the newer documentation head as CI-verified. Main remains 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Release remains BLOCKED.\n\n2027-01-01: Rechecked live GitHub repository state before this update. `main` remains `7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`. PR #79 is the only open PR, targets `main`, and remains draft/unmerged. Exact current PR head `43ab5a5452c9d5bf767412e14d231c1682d7d275` has 18 completed `pull_request` workflow runs: 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL and 0 in progress. PASS run IDs: 52962005665, 52962005508, 52962005580, 52962005579, 52962005568, 52962005570, 52962005526, 52962005596, 52962005547, 52962005511, 52962005590, 52962005528, 52962005600, 52962005669, 52962005569, 52962005544, 52962005534. SKIPPED run ID: 52962005563. The ledger previously stopped at `ac90d0fd7015d069bd7a53f1582e99a1f174e0f2`; this update reconciles that stale head reference. These are GitHub workflow-level results; no local test command was run and no provider, production, UX or deployment verification is implied. Release remains BLOCKED because Shop is IN_PROGRESS, external provider verification is NOT_TESTED, observability is IN_PROGRESS, and hosting/deployment is BLOCKED. No application source, tests, production data, provider state, merge or deployment changed.",
   "history": [
     "2026-12-15: Exact PR #79 pull_request inventory on f657977e7cc8a815aa62bf532aec60949b220845: 18 completed workflow runs; 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser 49287965783, Frontend Build 49287965833, Backend Shared Extension 49287965886, PostgreSQL Backup Restore 49287965941, E2EE Chat 49287965908 and E2EE Security 49287965954 all succeeded. The recipient decline/CSRF regression from ancestor 306c4aa is included in this descendant Release Browser PostgreSQL suite. No separate local test command was run.",
     "2026-12-16: Live GitHub inspection confirms PR #79 is the only open PR, draft/unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Exact current PR head 80abde60f4195bc50e6d8d5368fc590f187d1b4d has 18 completed pull_request workflows: 17 PASS, one path-conditioned StudyHub Library Flow SKIPPED, zero FAIL and zero in-progress. Release Browser, Frontend Build, Backend Shared Extension, PostgreSQL Backup Restore, E2EE Chat, E2EE Security, B2B, AI Generation, Admin, Academic Catalog, Study Hub Runtime, Student Frontend/Contract, Study Navigation, AI Economics, Kokoro and Prepza Control API all succeeded. The skipped workflow is not counted as a pass. Current-head commit 80abde is a documentation-only commit; the chat read-route registry dependency-forwarding regression from ancestor 7af25148 is included in this descendant CI run. No separate local test command was run. Architecture remains IN_PROGRESS; release remains BLOCKED. No production data, provider transaction, payout, paid service, merge or deployment occurred.",
@@ -212,9 +212,39 @@
     "2026-12-17: Live GitHub verification on exact PR #79 head 3027161e3ba592127ef8803ac61e836dd7c06c58. Pull-request workflow inventory: 18 completed runs; 17 success, 1 skipped (StudyHub Library Flow path condition), 0 failures, 0 in progress. PASS runs: AI economics validation https://github.com/apexstudying-cmd/prepza/actions/runs/49795073630; Student contract validation https://github.com/apexstudying-cmd/prepza/actions/runs/49795073604; E2EE Security Regression https://github.com/apexstudying-cmd/prepza/actions/runs/49795073582; B2B contract validation https://github.com/apexstudying-cmd/prepza/actions/runs/49795073673; Release Browser and Cross-System Regression https://github.com/apexstudying-cmd/prepza/actions/runs/49795073670; AI generation architecture https://github.com/apexstudying-cmd/prepza/actions/runs/49795073701; Prepza control API https://github.com/apexstudying-cmd/prepza/actions/runs/49795073777; Study navigation polish https://github.com/apexstudying-cmd/prepza/actions/runs/49795073566; Student Frontend Contract https://github.com/apexstudying-cmd/prepza/actions/runs/49795073640; PostgreSQL Backup Restore Rehearsal https://github.com/apexstudying-cmd/prepza/actions/runs/49795074380; Frontend Build https://github.com/apexstudying-cmd/prepza/actions/runs/49795073570; Study Hub Runtime Regression https://github.com/apexstudying-cmd/prepza/actions/runs/49795073793; E2EE Chat Validation https://github.com/apexstudying-cmd/prepza/actions/runs/49795073655; Kokoro GPU worker validation https://github.com/apexstudying-cmd/prepza/actions/runs/49795073564; Admin Route Contract https://github.com/apexstudying-cmd/prepza/actions/runs/49795073573; Backend Academic Catalog Route Contract https://github.com/apexstudying-cmd/prepza/actions/runs/49795073619; Backend Shared Extension Contract https://github.com/apexstudying-cmd/prepza/actions/runs/49795073741. StudyHub Library Flow https://github.com/apexstudying-cmd/prepza/actions/runs/49795073742 was SKIPPED, not PASS. PR #79 remains the sole open PR, draft and unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. No local test command was run in this evidence reconciliation; this is GitHub Actions evidence only. Architecture remains IN_PROGRESS and release remains BLOCKED. No production data, live provider transaction, payout, paid service, merge or deployment occurred.",
     "2026-12-19: Exact PR #79 head 8cc36e62dbae23ee3494fd3ae47e994fec6fc5bb. GitHub pull_request inventory: 18 completed workflows; 17 success, 1 skipped (StudyHub Library Flow path condition), 0 failures, 0 in progress. Release Browser/Cross-System Regression https://github.com/apexstudying-cmd/prepza/actions/runs/50294641606 PASS; Backend Shared Extension Contract https://github.com/apexstudying-cmd/prepza/actions/runs/50294641592 PASS; Frontend Build (TypeScript, source-transform/module contracts, production Vite build and audits) https://github.com/apexstudying-cmd/prepza/actions/runs/50294641678 PASS; PostgreSQL Backup Restore Rehearsal https://github.com/apexstudying-cmd/prepza/actions/runs/50294641764 PASS (existing-database upgrade/data preservation and PostgreSQL 17 custom-format backup/restore). Admin Route, Academic Catalog, Student/Frontend contracts, E2EE Chat/Security, B2B, AI generation/economics, Study Hub Runtime, Study navigation, Kokoro worker and Prepza control API also succeeded. StudyHub Library Flow https://github.com/apexstudying-cmd/prepza/actions/runs/50294641598 was SKIPPED, not PASS. This is GitHub Actions evidence for this exact PR head; no local tests were run in this documentation reconciliation. PR #79 remains the sole open PR, draft and unmerged, targeting main at 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. Architecture IN_PROGRESS; release BLOCKED. No local tests or production/provider operations in this docs-only reconciliation.",
     "2026-12-19: PR #79 advanced from application/test evidence head 8cc36e62 to exact head 94cac7ac. GitHub compare confirms five documentation-only commits; exact-head workflow inventory is 17 PASS, 1 path-conditioned SKIPPED, 0 FAIL, 0 in progress. The updated ledger does not claim new runtime coverage. Base-chat request handlers remain inline; no registrar or extraction was added.",
-    "2026-12-19: Added fail-closed PREPZA_AI_ENABLED kill switch on PR #79 application-code head a33b78760022fda9a2e944c27e0665e070852246. Central routing and direct OpenAI adapter calls are guarded; new podcast audio queueing and Kokoro worker claims are blocked; saved ready artifacts remain reusable. The exact-head CI inventory was still running/queued at documentation time. No production or hosting setting changed; release remains BLOCKED."
+    "2026-12-19: Added fail-closed PREPZA_AI_ENABLED kill switch on PR #79 application-code head a33b78760022fda9a2e944c27e0665e070852246. Central routing and direct OpenAI adapter calls are guarded; new podcast audio queueing and Kokoro worker claims are blocked; saved ready artifacts remain reusable. The exact-head CI inventory was still running/queued at documentation time. No production or hosting setting changed; release remains BLOCKED.",
+    {
+      "date": "2027-01-01",
+      "commit": "43ab5a5452c9d5bf767412e14d231c1682d7d275",
+      "kind": "exact_pr_head_ci_refresh",
+      "pass": 17,
+      "fail": 0,
+      "skipped": 1,
+      "not_tested": 0,
+      "workflow_run_ids": [
+        52962005665,
+        52962005508,
+        52962005580,
+        52962005579,
+        52962005568,
+        52962005570,
+        52962005526,
+        52962005596,
+        52962005547,
+        52962005511,
+        52962005590,
+        52962005528,
+        52962005600,
+        52962005669,
+        52962005569,
+        52962005544,
+        52962005534,
+        52962005563
+      ],
+      "notes": "Live GitHub exact-head inventory for PR #79. 17 workflows succeeded; StudyHub Library Flow was skipped by path condition. No separate local tests, live provider checks or production checks were run. Release remains BLOCKED."
+    }
   ],
-  "last_verified_pr_head": "d7a24b7484128a770dae0d23a09657b1f6eccb36",
+  "last_verified_pr_head": "43ab5a5452c9d5bf767412e14d231c1682d7d275",
   "exact_head_ci": {
     "checked_at": "2026-12-31",
     "pull_request": 79,
@@ -340,19 +370,37 @@
       "notes": "Exact current PR-head inventory. StudyHub Library Flow was skipped by path condition and is not counted as PASS. No local tests or live provider/production checks were performed."
     }
   ],
-  "last_inspected_pr_head": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
+  "last_inspected_pr_head": "43ab5a5452c9d5bf767412e14d231c1682d7d275",
   "current_head_ci": {
-    "checked_at": "2026-12-31",
-    "pull_request": 79,
+    "commit": "43ab5a5452c9d5bf767412e14d231c1682d7d275",
     "event": "pull_request",
-    "head_sha": "ac90d0fd7015d069bd7a53f1582e99a1f174e0f2",
-    "base_sha": "7922fa0d27fb275382e9fa4f46bfe4f242acdcf3",
-    "completed_workflows": 18,
+    "status": "PASS_WITH_SKIP",
     "pass": 17,
     "fail": 0,
     "skipped": 1,
     "not_tested": 0,
-    "status": "PASS_WITH_SKIP",
-    "note": "2026-12-31: Rechecked PR #79 at exact head ac90d0fd7015d069bd7a53f1582e99a1f174e0f2 against base 7922fa0d27fb275382e9fa4f46bfe4f242acdcf3. GitHub returned 18 completed pull_request workflows: 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL, 0 in progress. PASS run IDs: 52746959028, 52746958965, 52746958994, 52746958974, 52746958883, 52746958944, 52746958932, 52746958958, 52746958951, 52746958972, 52746958901, 52746958917, 52746958937, 52746958959, 52746958920, 52746958881, 52746958902. SKIPPED run: 52746958918. This is exact-head GitHub Actions evidence only; no local test command, external provider, production, human UX or deployment verification is implied. PR #79 remains draft/unmerged. Overall release remains BLOCKED."
+    "workflow_run_ids": [
+      52962005665,
+      52962005508,
+      52962005580,
+      52962005579,
+      52962005568,
+      52962005570,
+      52962005526,
+      52962005596,
+      52962005547,
+      52962005511,
+      52962005590,
+      52962005528,
+      52962005600,
+      52962005669,
+      52962005569,
+      52962005544,
+      52962005534
+    ],
+    "skipped_workflow_run_ids": [
+      52962005563
+    ],
+    "notes": "Live GitHub inventory checked 2027-01-01. All 18 runs completed. StudyHub Library Flow was skipped by its path condition and is not counted as PASS. This workflow-level inventory does not replace local test execution or provider/production verification."
   }
 }
