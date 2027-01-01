@@ -97,6 +97,9 @@ def admin_get_ambassador(ambassador_id):
 @app.route("/admin/ambassadors/<int:ambassador_id>/approve", methods=["POST"])
 
 def admin_approve_ambassador(ambassador_id):
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     acting_admin_id = session.get("user_id")
 
     ambassador = db.session.get(Ambassador, ambassador_id)
@@ -116,6 +119,9 @@ def admin_approve_ambassador(ambassador_id):
 @app.route("/admin/ambassadors/<int:ambassador_id>/reject", methods=["POST"])
 
 def admin_reject_ambassador(ambassador_id):
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     acting_admin_id = session.get("user_id")
 
     ambassador = db.session.get(Ambassador, ambassador_id)
@@ -146,6 +152,9 @@ def admin_suspend_ambassador(ambassador_id):
     trust (dashboard access, new payout requests). Any pending payout
     still goes through the normal admin approve/reject flow.
     """
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     acting_admin_id = session.get("user_id")
 
     ambassador = db.session.get(Ambassador, ambassador_id)
@@ -164,6 +173,9 @@ def admin_suspend_ambassador(ambassador_id):
 @app.route("/admin/ambassadors/<int:ambassador_id>/reinstate", methods=["POST"])
 
 def admin_reinstate_ambassador(ambassador_id):
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     acting_admin_id = session.get("user_id")
 
     ambassador = db.session.get(Ambassador, ambassador_id)
@@ -233,6 +245,9 @@ def admin_approve_ambassador_payout(payout_id):
     /payment/paystack/webhook, or can be checked manually via
     /admin/payouts/<id>/sync-status.
     """
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     acting_admin_id = session.get("user_id")
 
     payout = db.session.get(AmbassadorPayout, payout_id)
@@ -268,6 +283,9 @@ def admin_reject_ambassador_payout(payout_id):
     request again later - e.g. once a flagged referral is resolved -
     without losing the rest of their already-unlocked commissions.
     """
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     acting_admin_id = session.get("user_id")
 
     payout = db.session.get(AmbassadorPayout, payout_id)
@@ -301,6 +319,9 @@ def admin_sync_ambassador_payout_status(payout_id):
     call any time after a payout has a paystack_transfer_code (i.e.
     after it's been approved/sent).
     """
+    if not get_ambassador_settings()["enabled"]:
+        return jsonify({"error": "The ambassador program is paused"}), 503
+
     payout = db.session.get(AmbassadorPayout, payout_id)
     if not payout:
         return jsonify({"error": "Payout not found"}), 404

@@ -1076,6 +1076,47 @@ def test_paystack_checkout_uses_base_plan_price_and_provider_success_is_idempote
     assert orders == ["fulfilled"]
 
 
+def test_paystack_browser_callback_prefers_reference_then_trxref_and_fails_closed(world, monkeypatch):
+    """Characterize the existing browser return contract before route extraction."""
+    from types import SimpleNamespace
+    import app as app_module
+
+    calls = []
+
+    def fake_sync(reference):
+        calls.append(reference)
+        if reference == "qa-callback-provider-error":
+            raise RuntimeError("simulated provider verification failure")
+        return SimpleNamespace(status="success")
+
+    monkeypatch.setattr(app_module, "sync_paystack_payment_status", fake_sync)
+    client = app_module.app.test_client()
+
+    preferred = client.get(
+        "/payment/paystack/callback?reference=qa-callback-reference&trxref=qa-ignored-trxref"
+    )
+    assert preferred.status_code == 302
+    assert preferred.headers["Location"].endswith("?payment_status=success")
+    assert calls == ["qa-callback-reference"]
+
+    fallback = client.get("/payment/paystack/callback?trxref=qa-callback-trxref")
+    assert fallback.status_code == 302
+    assert fallback.headers["Location"].endswith("?payment_status=success")
+    assert calls == ["qa-callback-reference", "qa-callback-trxref"]
+
+    missing_reference = client.get("/payment/paystack/callback")
+    assert missing_reference.status_code == 302
+    assert missing_reference.headers["Location"].endswith("?payment_status=error")
+    assert calls == ["qa-callback-reference", "qa-callback-trxref"]
+
+    provider_error = client.get(
+        "/payment/paystack/callback?reference=qa-callback-provider-error"
+    )
+    assert provider_error.status_code == 302
+    assert provider_error.headers["Location"].endswith("?payment_status=error")
+    assert calls[-1] == "qa-callback-provider-error"
+
+
 def test_paystack_webhook_rejects_bad_signature_retries_then_deduplicates_entitlement(world, monkeypatch):
     """Exercise signed webhook delivery, transient verification failure, retry and duplicate replay."""
     import app as app_module
@@ -1210,6 +1251,69 @@ def test_paystack_webhook_rejects_bad_signature_retries_then_deduplicates_entitl
         {"pid": payment_id},
     ).scalars().all()
     assert order_statuses == ["fulfilled"]
+
+
+@pytest.mark.parametrize(
+    ("event", "callback_key"),
+    [
+        ("charge.success", "recurring_charge"),
+        ("subscription.create", "subscription_created"),
+        ("subscription.not_renew", "subscription_webhook"),
+        ("subscription.disable", "subscription_webhook"),
+        ("invoice.payment_failed", "subscription_webhook"),
+        ("refund.pending", "refund_webhook"),
+        ("refund.processed", "refund_webhook"),
+        ("refund.failed", "refund_webhook"),
+    ],
+)
+def test_paystack_webhook_dispatches_signed_lifecycle_events_without_changing_payload(
+    world, monkeypatch, event, callback_key
+):
+    """Lock the existing signed event-to-lifecycle dispatch contract before extraction."""
+    import app as app_module
+
+    secret = "ci-only-webhook-dispatch-secret"
+    monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
+    payload = {
+        "event": event,
+        "data": {
+            "reference": f"qa-dispatch-{event.replace('.', '-')}",
+            "subscription_code": "SUB_test_dispatch",
+            "customer": {"customer_code": "CUS_test_dispatch"},
+        },
+    }
+    received = []
+
+    def capture(*args):
+        received.append(args)
+
+    monkeypatch.setitem(
+        app_module._student_subscription_billing, callback_key, capture
+    )
+    if event == "charge.success":
+        monkeypatch.setattr(
+            app_module, "sync_paystack_payment_status", lambda reference: None
+        )
+
+    raw_body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    signature = hmac.new(
+        secret.encode("utf-8"), raw_body, hashlib.sha512
+    ).hexdigest()
+    response = app_module.app.test_client().post(
+        "/payment/paystack/webhook",
+        data=raw_body,
+        content_type="application/json",
+        headers={"X-Paystack-Signature": signature},
+    )
+
+    assert response.status_code == 200, response.get_data(as_text=True)
+    assert response.get_json() == {"status": "ok"}
+    assert len(received) == 1
+    if callback_key in ("recurring_charge", "subscription_created"):
+        assert received[0] == (db, payload)
+    else:
+        assert received[0] == (db, event, payload)
+
 
 def test_csrf_and_session_version_fail_closed(world):
     client = _client_for(world["student_a"].id)
@@ -2628,3 +2732,705 @@ def test_document_access_denies_direct_id_for_wrong_library_cohort(world):
         headers=_csrf(world["student_b"].id),
     )
     assert response.status_code == 404
+
+
+def test_ambassador_payout_request_is_blocked_while_program_is_paused(world, monkeypatch):
+    """A payout request must persist its Paystack recipient and reserve only unlocked referrals."""
+    app_module = __import__("app")
+    monkeypatch.delenv("PREPZA_AMBASSADOR_ENABLED", raising=False)
+    now = datetime.utcnow()
+
+    ambassador = app_module.Ambassador(
+        user_id=world["student_a"].id,
+        referral_code="QAAMBASSADOR",
+        status="active",
+    )
+    db.session.add(ambassador)
+    db.session.flush()
+
+    payment = app_module.Payment(
+        user_id=world["student_b"].id,
+        content_item_id=None,
+        amount=1000,
+        provider="paystack",
+        reference="qa-ambassador-payout-payment",
+        provider_reference="qa-ambassador-payout-provider",
+        payment_type="subscription",
+        plan="plus",
+        status="success",
+        subscription_starts_at=now - timedelta(days=30),
+        subscription_expires_at=now - timedelta(days=1),
+    )
+    db.session.add(payment)
+    db.session.flush()
+
+    referral = app_module.Referral(
+        ambassador_id=ambassador.id,
+        referred_user_id=world["student_b"].id,
+        referral_code_used=ambassador.referral_code,
+        status="activated",
+        first_payment_id=payment.id,
+        first_payment_at=now - timedelta(days=30),
+        commission_rate_applied=10,
+        commission_amount=600,
+        unlock_at=now - timedelta(days=1),
+    )
+    db.session.add(referral)
+    db.session.commit()
+
+    client = _client_for(world["student_a"].id)
+    endpoint = "/ambassador/payouts/request"
+    headers = _csrf(world["student_a"].id)
+
+    payload = {
+        "payout_destination": "+254712345678",
+        "recipient_first_name": "QA",
+        "recipient_last_name": "Student",
+    }
+    paused = client.post(endpoint, json=payload, headers=headers)
+    assert paused.status_code == 503
+    assert paused.get_json()["error"] == "The ambassador program is paused"
+    db.session.refresh(referral)
+    assert app_module.AmbassadorPayout.query.count() == 0
+    assert referral.payout_id is None
+
+
+def test_student_subscription_billing_registration_and_webhook_dispatch_contract(world, monkeypatch):
+    """Protect the existing refund routes and every non-transfer Paystack dispatch branch."""
+    import app as app_module
+
+    handlers = app_module._student_subscription_billing
+    assert isinstance(handlers, dict)
+    assert set(handlers) == {
+        "record_usage",
+        "quote",
+        "subscription_created",
+        "recurring_charge",
+        "refund_webhook",
+        "subscription_webhook",
+    }
+
+    registered_paths = {rule.rule for rule in app_module.app.url_map.iter_rules()}
+    assert {
+        "/subscription/refund-policy",
+        "/subscription/refund-quote",
+        "/subscription/refund-request",
+        "/subscription/cancel",
+        "/admin/subscription-refunds",
+        "/admin/subscription-refunds/<int:refund_id>/execute",
+    } <= registered_paths
+
+    client = app_module.app.test_client()
+    monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", "")
+    unconfigured = client.post(
+        "/payment/paystack/webhook",
+        data=b"{}",
+        content_type="application/json",
+    )
+    assert unconfigured.status_code == 503
+
+    secret = "ci-only-webhook-dispatch-secret"
+    monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
+    calls = []
+    verified_references = []
+
+    monkeypatch.setitem(
+        handlers,
+        "subscription_created",
+        lambda db_arg, payload: calls.append(("subscription_created", payload)),
+    )
+    monkeypatch.setitem(
+        handlers,
+        "subscription_webhook",
+        lambda db_arg, event, payload: calls.append(("subscription_webhook", event, payload)),
+    )
+    monkeypatch.setitem(
+        handlers,
+        "refund_webhook",
+        lambda db_arg, event, payload: calls.append(("refund_webhook", event, payload)),
+    )
+    monkeypatch.setitem(
+        handlers,
+        "recurring_charge",
+        lambda db_arg, payload: calls.append(("recurring_charge", payload)),
+    )
+
+    def no_existing_payment(reference):
+        verified_references.append(reference)
+        return None
+
+    monkeypatch.setattr(app_module, "sync_paystack_payment_status", no_existing_payment)
+
+    def deliver(event, data):
+        payload = {"event": event, "data": data}
+        raw_body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        signature = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha512).hexdigest()
+        response = client.post(
+            "/payment/paystack/webhook",
+            data=raw_body,
+            content_type="application/json",
+            headers={"X-Paystack-Signature": signature},
+        )
+        assert response.status_code == 200, response.get_data(as_text=True)
+        assert response.get_json() == {"status": "ok"}
+        return payload
+
+    expected_calls = []
+    payload = deliver("subscription.create", {"subscription_code": "qa-subscription-created"})
+    expected_calls.append(("subscription_created", payload))
+
+    for event in ("subscription.not_renew", "subscription.disable", "invoice.payment_failed"):
+        payload = deliver(event, {"subscription_code": "qa-subscription-lifecycle"})
+        expected_calls.append(("subscription_webhook", event, payload))
+
+    for event in (
+        "refund.pending",
+        "refund.processing",
+        "refund.needs-attention",
+        "refund.processed",
+        "refund.failed",
+    ):
+        payload = deliver(event, {"transaction_reference": "qa-refund-transaction"})
+        expected_calls.append(("refund_webhook", event, payload))
+
+    recurring_payload = deliver("charge.success", {"reference": "qa-recurring-charge"})
+    expected_calls.append(("recurring_charge", recurring_payload))
+    assert verified_references == ["qa-recurring-charge"]
+
+    before_unknown_event = list(calls)
+    deliver("customer.updated", {})
+    assert calls == before_unknown_event
+    assert calls == expected_calls
+
+def test_ambassador_transfer_routes_remain_paused_but_existing_webhooks_are_preserved(world, monkeypatch):
+    """Paused admin actions never initiate transfers; signed callbacks still reconcile legacy transfers."""
+    import app as app_module
+    import admin_reconciled_ambassadors as admin_routes
+
+    monkeypatch.delenv("PREPZA_AMBASSADOR_ENABLED", raising=False)
+    ambassador = app_module.Ambassador.query.filter_by(user_id=world["student_a"].id).first()
+    if ambassador is None:
+        ambassador = app_module.Ambassador(
+            user_id=world["student_a"].id,
+            referral_code="QA-TRANSFER-BOUNDARY",
+            status="active",
+        )
+        db.session.add(ambassador)
+        db.session.flush()
+
+    payout = app_module.AmbassadorPayout(
+        ambassador_id=ambassador.id,
+        amount=600,
+        status="pending",
+        payout_destination="+254712345678",
+        recipient_first_name="QA",
+        recipient_last_name="Transfer",
+    )
+    db.session.add(payout)
+    db.session.commit()
+
+    reference = "qa-transfer-boundary-contract"
+    boundary_calls = []
+    applied_statuses = []
+
+    def fake_initiate(received_payout):
+        boundary_calls.append(("initiate", received_payout.id))
+        return reference, "success"
+
+    def fake_sync(received_payout):
+        boundary_calls.append(("sync", received_payout.id, received_payout.paystack_transfer_code))
+
+    def fake_apply(received_payout, status):
+        # Preserve the webhook adapter seam for transfers initiated before the pause.
+        applied_statuses.append((received_payout.id, status))
+
+    monkeypatch.setattr(admin_routes, "initiate_paystack_transfer", fake_initiate, raising=False)
+    monkeypatch.setattr(admin_routes, "sync_paystack_transfer_status", fake_sync, raising=False)
+    monkeypatch.setattr(admin_routes, "_apply_paystack_transfer_result", fake_apply, raising=False)
+    monkeypatch.setattr(app_module, "_apply_paystack_transfer_result", fake_apply, raising=False)
+
+    admin_client = _client_for(world["admin"].id)
+    approved = admin_client.post(
+        f"/admin/payouts/{payout.id}/approve",
+        json={},
+        headers=_csrf(world["admin"].id),
+    )
+    assert approved.status_code == 503
+    db.session.refresh(payout)
+    assert payout.status == "pending"
+    assert payout.paystack_transfer_code is None
+    assert boundary_calls == []
+    assert applied_statuses == []
+
+    # Simulate a transfer that had already been initiated before the program pause.
+    payout.status = "approved"
+    payout.paystack_transfer_code = reference
+    db.session.commit()
+    synced = admin_client.post(
+        f"/admin/payouts/{payout.id}/sync-status",
+        json={},
+        headers=_csrf(world["admin"].id),
+    )
+    assert synced.status_code == 503
+    db.session.refresh(payout)
+    assert payout.status == "approved"
+    assert boundary_calls == []
+
+    secret = "ci-only-ambassador-transfer-webhook-secret"
+    monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
+    webhook_client = app_module.app.test_client()
+    for event, expected_status in (
+        ("transfer.success", "success"),
+        ("transfer.failed", "failed"),
+        ("transfer.reversed", "reversed"),
+    ):
+        payload = {"event": event, "data": {"reference": reference}}
+        raw_body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+        signature = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha512).hexdigest()
+        response = webhook_client.post(
+            "/payment/paystack/webhook",
+            data=raw_body,
+            content_type="application/json",
+            headers={"X-Paystack-Signature": signature},
+        )
+        assert response.status_code == 200, response.get_data(as_text=True)
+        assert response.get_json() == {"status": "ok"}
+
+    assert applied_statuses == [
+        (payout.id, "success"),
+        (payout.id, "failed"),
+        (payout.id, "reversed"),
+    ]
+    assert boundary_calls == []
+    # The fake adapter is intentionally state-neutral; the webhook path is unchanged.
+    assert payout.status == "approved"
+    assert payout.paid_at is None
+
+
+def test_ambassador_transfer_admin_actions_stay_paused_and_webhook_fails_closed_without_adapter(world, monkeypatch):
+    """Paused admin actions are rejected; legacy webhook still fails closed without its adapter."""
+    import app as app_module
+
+    monkeypatch.delenv("PREPZA_AMBASSADOR_ENABLED", raising=False)
+    ambassador = app_module.Ambassador.query.filter_by(user_id=world["student_a"].id).first()
+    if ambassador is None:
+        ambassador = app_module.Ambassador(
+            user_id=world["student_a"].id,
+            referral_code="QA-TRANSFER-FAIL-CLOSED",
+            status="active",
+        )
+        db.session.add(ambassador)
+        db.session.flush()
+
+    payout = app_module.AmbassadorPayout(
+        ambassador_id=ambassador.id,
+        amount=600,
+        status="pending",
+        payout_destination="+254712345678",
+        recipient_first_name="QA",
+        recipient_last_name="FailClosed",
+    )
+    db.session.add(payout)
+    db.session.commit()
+
+    admin_client = _client_for(world["admin"].id)
+    approved = admin_client.post(
+        f"/admin/payouts/{payout.id}/approve",
+        json={},
+        headers=_csrf(world["admin"].id),
+    )
+    assert approved.status_code == 503
+    db.session.refresh(payout)
+    assert payout.status == "pending"
+    assert payout.paystack_transfer_code is None
+    assert payout.paid_at is None
+
+    # Existing transfer references remain eligible for the webhook path, not admin sync.
+    payout.status = "approved"
+    payout.paystack_transfer_code = "qa-transfer-without-provider-adapter"
+    db.session.commit()
+    synced = admin_client.post(
+        f"/admin/payouts/{payout.id}/sync-status",
+        json={},
+        headers=_csrf(world["admin"].id),
+    )
+    assert synced.status_code == 503
+    db.session.refresh(payout)
+    assert payout.status == "approved"
+    assert payout.paid_at is None
+
+    secret = "ci-only-transfer-fail-closed-secret"
+    monkeypatch.setattr(app_module, "PAYSTACK_SECRET_KEY", secret)
+    payload = {
+        "event": "transfer.failed",
+        "data": {"reference": payout.paystack_transfer_code},
+    }
+    raw_body = json.dumps(payload, separators=(",", ":")).encode("utf-8")
+    signature = hmac.new(secret.encode("utf-8"), raw_body, hashlib.sha512).hexdigest()
+    response = app_module.app.test_client().post(
+        "/payment/paystack/webhook",
+        data=raw_body,
+        content_type="application/json",
+        headers={"X-Paystack-Signature": signature},
+    )
+    assert response.status_code == 500
+    db.session.refresh(payout)
+    assert payout.status == "approved"
+    assert payout.paid_at is None
+
+
+def test_generated_material_read_route_enforces_private_and_cohort_scope(world):
+    """Exact artifact replay must preserve document access and material privacy."""
+    content = DocumentContent(
+        content_hash=hashlib.sha256(b"generated-material-route-owner-content").hexdigest(),
+        storage_path="qa/generated-material-route-owner.pdf",
+        file_type="pdf",
+        file_size_bytes=128,
+        page_count=1,
+        status="ready",
+        extracted_text="Owner and cohort-scoped study material.",
+    )
+    unrelated_content = DocumentContent(
+        content_hash=hashlib.sha256(b"generated-material-route-unrelated-content").hexdigest(),
+        storage_path="qa/generated-material-route-unrelated.pdf",
+        file_type="pdf",
+        file_size_bytes=96,
+        page_count=1,
+        status="ready",
+        extracted_text="Unrelated study material.",
+    )
+    db.session.add_all([content, unrelated_content])
+    db.session.flush()
+
+    document = Document(
+        user_id=world["student_a"].id,
+        document_content_id=content.id,
+        title="Generated material access fixture",
+        original_filename="generated-material-access.pdf",
+        status="ready",
+        is_removed=False,
+    )
+    removed_document = Document(
+        user_id=world["student_a"].id,
+        document_content_id=content.id,
+        title="Removed generated material fixture",
+        original_filename="removed-generated-material.pdf",
+        status="ready",
+        is_removed=True,
+    )
+    db.session.add_all([document, removed_document])
+    db.session.flush()
+    publication = LibraryPublication(
+        document_id=document.id,
+        user_id=world["student_a"].id,
+        university_id=world["university_a"].id,
+        program_id=world["program_a"].id,
+        year=2,
+        semester=1,
+        title="Generated material access fixture",
+        material_type="lecture_notes",
+        status="approved",
+    )
+    db.session.add(publication)
+    db.session.flush()
+
+    def build_material(key, source_content_id, *, scope="shared", owner_user_id=None, status="ready", payload=None):
+        return GeneratedMaterial(
+            document_content_id=source_content_id,
+            material_type="summary",
+            status=status,
+            payload=payload if payload is not None else json.dumps({"summary": key}),
+            generation_fingerprint=hashlib.sha256(f"generated-material-route-{key}".encode()).hexdigest(),
+            generation_parameters={"fixture": key},
+            generation_version="v2",
+            scope=scope,
+            owner_user_id=owner_user_id,
+        )
+
+    owner_private = build_material(
+        "owner-private",
+        content.id,
+        scope="private",
+        owner_user_id=world["student_a"].id,
+    )
+    owner_shared = build_material("owner-shared", content.id)
+    foreign_private = build_material(
+        "foreign-private",
+        content.id,
+        scope="private",
+        owner_user_id=world["student_a"].id,
+    )
+    wrong_content = build_material("wrong-content", unrelated_content.id)
+    not_ready = build_material("not-ready", content.id, status="processing")
+    empty_payload = build_material("empty-payload", content.id, payload="")
+    db.session.add_all([
+        owner_private,
+        owner_shared,
+        foreign_private,
+        wrong_content,
+        not_ready,
+        empty_payload,
+    ])
+    db.session.commit()
+
+    owner_client = _client_for(world["student_a"].id)
+    cohort_client = _client_for(world["admin"].id)
+
+    private_response = owner_client.get(
+        f"/documents/{document.id}/materials/{owner_private.id}"
+    )
+    assert private_response.status_code == 200
+    assert private_response.get_json() == {
+        "material_id": owner_private.id,
+        "type": "summary",
+        "status": "ready",
+        "parameters": {"fixture": "owner-private"},
+        "payload": {"summary": "owner-private"},
+        "private_to_current_user": True,
+    }
+
+    owner_shared_response = owner_client.get(
+        f"/documents/{document.id}/materials/{owner_shared.id}"
+    )
+    assert owner_shared_response.status_code == 200
+    assert owner_shared_response.get_json()["private_to_current_user"] is False
+
+    # A same-cohort Library viewer may replay shared material, never the
+    # publisher's private artifact attached to the same deduplicated content.
+    cohort_shared_response = cohort_client.get(
+        f"/documents/{document.id}/materials/{owner_shared.id}"
+    )
+    assert cohort_shared_response.status_code == 200
+    assert cohort_shared_response.get_json()["private_to_current_user"] is False
+
+    foreign_private_response = cohort_client.get(
+        f"/documents/{document.id}/materials/{foreign_private.id}"
+    )
+    assert foreign_private_response.status_code == 404
+
+    for material in (wrong_content, not_ready, empty_payload):
+        response = owner_client.get(
+            f"/documents/{document.id}/materials/{material.id}"
+        )
+        assert response.status_code == 404
+
+    removed_response = owner_client.get(
+        f"/documents/{removed_document.id}/materials/{owner_shared.id}"
+    )
+    assert removed_response.status_code == 404
+
+
+def test_follower_only_direct_chat_request_direction_acceptance_and_reuse(world):
+    # The module-scoped world is intentionally shared across the real-world
+    # QA suite. Use dedicated participants so earlier chat tests cannot make
+    # this lifecycle test accidentally exercise the existing-chat reuse path.
+    template = world["student_a"]
+    sender_user = User(
+        email="qa.message.request.sender@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-request-sender",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="everyone",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=template.university_id,
+        program_id=template.program_id,
+        session_version=0,
+    )
+    recipient = User(
+        email="qa.message.request.recipient@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-request-recipient",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="followers",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=world["student_b"].university_id,
+        program_id=world["student_b"].program_id,
+        session_version=0,
+    )
+    db.session.add_all([sender_user, recipient])
+    db.session.commit()
+
+    sender_id = sender_user.id
+    sender = _client_for(sender_id)
+    recipient_client = _client_for(recipient.id)
+
+    created = sender.post(
+        "/chats",
+        json={"participant_ids": [recipient.id], "is_group": False},
+        headers=_csrf(sender_id),
+    )
+    assert created.status_code == 201
+    created_payload = created.get_json()
+    assert created_payload["status"] == "pending"
+    assert created_payload["reused"] is False
+
+    # A pending request is visible only to its recipient, not the requester,
+    # and it must not appear in either user's accepted chat list.
+    recipient_requests = recipient_client.get("/message-requests")
+    assert recipient_requests.status_code == 200
+    assert [row["conversation_id"] for row in recipient_requests.get_json()["requests"]] == [
+        created_payload["id"]
+    ]
+    sender_requests = sender.get("/message-requests")
+    assert sender_requests.status_code == 200
+    assert sender_requests.get_json()["requests"] == []
+    assert sender.get("/chats").get_json()["chats"] == []
+    assert recipient_client.get("/chats").get_json()["chats"] == []
+
+    # The requester must not be able to decline their own pending request.
+    # The recipient remains the only party authorized to accept or decline it.
+    requester_decline = sender.post(
+        f"/chats/{created_payload['id']}/decline-request",
+        headers=_csrf(sender_id),
+    )
+    assert requester_decline.status_code == 404
+    assert requester_decline.get_json() == {"error": "Message request not found"}
+    assert [
+        row["conversation_id"]
+        for row in recipient_client.get("/message-requests").get_json()["requests"]
+    ] == [created_payload["id"]]
+
+    accepted = recipient_client.post(
+        f"/chats/{created_payload['id']}/accept-request",
+        headers=_csrf(recipient.id),
+    )
+    assert accepted.status_code == 200
+    assert accepted.get_json() == {
+        "id": created_payload["id"],
+        "status": "accepted",
+    }
+    assert recipient_client.get("/message-requests").get_json()["requests"] == []
+
+    # Repeating the original request must reuse the accepted direct chat,
+    # rather than creating a duplicate or returning a stale pending status.
+    reused = sender.post(
+        "/chats",
+        json={"participant_ids": [recipient.id], "is_group": False},
+        headers=_csrf(sender_id),
+    )
+    assert reused.status_code == 200
+    assert reused.get_json() == {
+        "id": created_payload["id"],
+        "reused": True,
+        "status": "accepted",
+    }
+    assert len(sender.get("/chats").get_json()["chats"]) == 1
+    assert len(recipient_client.get("/chats").get_json()["chats"]) == 1
+
+
+def test_recipient_can_decline_pending_message_request_and_csrf_is_enforced(world):
+    """Only the addressed recipient may decline; the mutation requires CSRF and removes the pending chat."""
+    import app as app_module
+
+    template = world["student_a"]
+    sender_user = User(
+        email="qa.message.decline.sender@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-decline-sender",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="everyone",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=template.university_id,
+        program_id=template.program_id,
+        session_version=0,
+    )
+    recipient = User(
+        email="qa.message.decline.recipient@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-decline-recipient",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="followers",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=world["student_b"].university_id,
+        program_id=world["student_b"].program_id,
+        session_version=0,
+    )
+    outsider = User(
+        email="qa.message.decline.outsider@test.invalid",
+        password_hash=template.password_hash,
+        year=template.year,
+        semester=template.semester,
+        display_name="qa-message-decline-outsider",
+        email_verified=True,
+        is_admin=False,
+        is_suspended=False,
+        profile_visibility="public",
+        who_can_message="everyone",
+        who_can_follow="everyone",
+        read_receipts_enabled=True,
+        university_id=template.university_id,
+        program_id=template.program_id,
+        session_version=0,
+    )
+    db.session.add_all([sender_user, recipient, outsider])
+    db.session.commit()
+
+    sender = _client_for(sender_user.id)
+    recipient_client = _client_for(recipient.id)
+    outsider_client = _client_for(outsider.id)
+    created = sender.post(
+        "/chats",
+        json={"participant_ids": [recipient.id], "is_group": False},
+        headers=_csrf(sender_user.id),
+    )
+    assert created.status_code == 201, created.get_json()
+    conversation_id = created.get_json()["id"]
+
+    # CSRF rejection and a non-participant attempt must leave the request intact.
+    missing_csrf = recipient_client.post(
+        f"/chats/{conversation_id}/decline-request"
+    )
+    assert missing_csrf.status_code == 403
+    unauthorized = outsider_client.post(
+        f"/chats/{conversation_id}/decline-request",
+        headers=_csrf(outsider.id),
+    )
+    assert unauthorized.status_code == 404
+    assert [
+        row["conversation_id"]
+        for row in recipient_client.get("/message-requests").get_json()["requests"]
+    ] == [conversation_id]
+
+    declined = recipient_client.post(
+        f"/chats/{conversation_id}/decline-request",
+        headers=_csrf(recipient.id),
+    )
+    assert declined.status_code == 200
+    assert declined.get_json() == {"status": "declined"}
+    assert db.session.get(app_module.Conversation, conversation_id) is None
+    assert recipient_client.get("/message-requests").get_json()["requests"] == []
+    assert sender.get("/message-requests").get_json()["requests"] == []
+    assert sender.get("/chats").get_json()["chats"] == []
+    assert recipient_client.get("/chats").get_json()["chats"] == []
+
+    # Decline is terminal for this request; replay cannot mutate it again.
+    repeated = recipient_client.post(
+        f"/chats/{conversation_id}/decline-request",
+        headers=_csrf(recipient.id),
+    )
+    assert repeated.status_code == 404
+    assert repeated.get_json() == {"error": "Message request not found"}

@@ -278,7 +278,22 @@ def test_streak_route_uses_qualifying_study_time_for_calendar(runtime_user):
         body = response.get_json()
         calendar = {entry["date"]: entry for entry in body["calendar"]}
 
-        assert calendar[(today - timedelta(days=2)).isoformat()]["studied"] is False
+        two_days_ago = today - timedelta(days=2)
+        if two_days_ago.month == today.month:
+            prior_day = calendar[two_days_ago.isoformat()]
+        else:
+            # The API returns one calendar month at a time. Fetch the
+            # preceding month explicitly when this fixture crosses a
+            # month boundary (for example, on the first or second day).
+            prior_response = client.get(f"/streak?month={two_days_ago:%Y-%m}")
+            assert prior_response.status_code == 200
+            prior_calendar = {
+                entry["date"]: entry
+                for entry in prior_response.get_json()["calendar"]
+            }
+            prior_day = prior_calendar[two_days_ago.isoformat()]
+
+        assert prior_day["studied"] is False
         assert calendar[(today - timedelta(days=1)).isoformat()]["studied"] is True
         assert calendar[today.isoformat()]["studied"] is True
         assert body["current_streak"] == 2

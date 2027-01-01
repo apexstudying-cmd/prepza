@@ -81,6 +81,19 @@ class AIResponse:
     trace_id: Optional[str] = None
 
 
+def ai_features_enabled() -> bool:
+    """Return the server-side AI feature switch (defaults on for compatibility)."""
+    value = os.environ.get("PREPZA_AI_ENABLED", "false").strip().lower()
+    return value in {"1", "true", "yes", "on"}
+
+
+def _require_ai_enabled() -> None:
+    if not ai_features_enabled():
+        raise AIProviderError(
+            "AI features are temporarily unavailable. Existing saved study materials remain accessible."
+        )
+
+
 class AIProviderError(Exception):
     """Raised when every model in a task's routing chain fails."""
 
@@ -267,6 +280,7 @@ class MultiProvider:
 
     @staticmethod
     def _openai(model, system_prompt, user_message, max_tokens):
+        _require_ai_enabled()
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise AIProviderError("OPENAI_API_KEY is not configured")
@@ -303,6 +317,7 @@ class MultiProvider:
 
     @staticmethod
     def _openai_responses_messages(model, system_blocks, messages, max_tokens, prompt_cache_key=None):
+        _require_ai_enabled()
         key = os.environ.get("OPENAI_API_KEY")
         if not key:
             raise AIProviderError("OPENAI_API_KEY is not configured")
@@ -396,6 +411,7 @@ def route_and_generate(ai_request: AIRequest) -> AIResponse:
     fields exist so that logic can slot in later without another
     schema change.
     """
+    _require_ai_enabled()
     task_config = AI_TASKS.get(ai_request.task)
     if not task_config:
         raise ValueError(f"Unknown AI task '{ai_request.task}'")

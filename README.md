@@ -141,6 +141,8 @@ Large/private objects use logical storage buckets. object_storage.py provides an
 
 ## AI generation
 
+A reversible server-side kill switch is available through `PREPZA_AI_ENABLED=false`. It blocks new provider calls and new Kokoro audio work while preserving saved materials. The variable defaults to disabled (fail-closed); set it to `true` only when provider budget and credentials are approved. See [Temporarily disabling paid AI features](docs/operations/AI_FEATURE_SWITCH.md).
+
 The current provider boundary is OpenAI-only. The code contains OpenAI model identifiers for openai:gpt-5-mini and openai:gpt-5.6-luna.
 
 Configured task models are guarded so a non-openai: provider is rejected.

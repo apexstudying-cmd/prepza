@@ -42,6 +42,10 @@ def claim_job():
     job. One A2000 worker is the initial production configuration.
     """
     from app import AiJob, db
+    import ai_service
+
+    if not ai_service.ai_features_enabled():
+        return jsonify({"error": "AI features are temporarily unavailable"}), 503
 
     worker_id = str((request.get_json(silent=True) or {}).get("worker_id") or "").strip()
     if not worker_id:
