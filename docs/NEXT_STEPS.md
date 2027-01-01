@@ -1495,3 +1495,14 @@ No local suite was run because no connected working-tree/runtime is available in
 - [ ] Keep Shop/provider sandbox checks, external monitoring, Home/PWA human sign-off, performance and hosting/deployment readiness open. No staging credentials, production host, monitoring delivery or deployment was verified in this checkpoint.
 
 Release remains BLOCKED. No merge, deployment, paid service, live transaction or production-data change was performed.
+
+
+## 2027-01-01 — exact current PR-head and release-ledger reconciliation
+
+- [x] Re-inspected `main`, all open PRs, PR #79, its release documentation and exact-head GitHub Actions before editing. `main` remains `7922fa0d27fb275382e9fa4f46bfe4f242acdcf3`; PR #79 is the only open PR, remains draft/unmerged and targets `main`.
+- [x] Reconciled `qa/release_status.json` from its stale `ac90d0f` verification reference to current PR head `43ab5a5452c9d5bf767412e14d231c1682d7d275`.
+- [x] Exact `pull_request` workflow inventory on that head: 18 completed, 17 PASS, 1 SKIPPED (StudyHub Library Flow path condition), 0 FAIL, 0 in progress. The skip is not counted as PASS. Run IDs and the explicit distinction between workflow-level CI and local/provider/production verification are recorded in the ledger.
+- [ ] Re-run relevant application tests on any subsequent application-code head; this checkpoint did not execute a local test suite and made no application-code changes.
+- [ ] Continue to treat Shop marketplace verification as IN_PROGRESS, external provider verification as NOT_TESTED, HTTP observability as IN_PROGRESS and hosting/deployment as BLOCKED. Release remains BLOCKED; do not merge or deploy without user review and explicit authorization.
+
+No application source, tests, UI, navigation, API contract, business rule, production data, provider state or deployment was changed in this documentation-only checkpoint.
